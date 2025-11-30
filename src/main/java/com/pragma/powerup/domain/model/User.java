@@ -11,7 +11,7 @@ public class User {
     private final LocalDate birthDate;
     private final String email;
     private String password;
-    private final Role role;
+    private Role role;
 
     private User(Builder builder) {
         this.id = builder.id;
@@ -61,8 +61,16 @@ public class User {
         return role;
     }
 
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public static Builder builder() {
+        return new Builder();
     }
 
     public static class Builder {

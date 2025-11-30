@@ -28,7 +28,8 @@ public class UserUseCase implements IUserServicePort {
         validatePhoneNumber(user.getPhoneNumber());
         String passwordEncrypt = passwordEncoderPort.encode(user.getPassword());
         user.setPassword(passwordEncrypt);
-        Role ownerRole = new Role("PROPIETARIO");
+
+        Role ownerRole = new Role(null,"PROPIETARIO");
         user.setRole(ownerRole);
         userPersistencePort.save(user);
     }
