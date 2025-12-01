@@ -1,6 +1,9 @@
 package com.pragma.powerup.infrastructure.out.jpa.entity;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import javax.persistence.*;
 import java.time.LocalDate;
@@ -23,4 +26,5 @@ public class UserEntity {
     private LocalDate birthDate;
     private String email;
     private String password;
+    private Long roleId;
 }

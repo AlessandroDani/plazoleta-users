@@ -6,6 +6,7 @@ import com.pragma.powerup.domain.exception.UserNotAdultException;
 import com.pragma.powerup.domain.model.Role;
 import com.pragma.powerup.domain.model.User;
 import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
+import com.pragma.powerup.domain.spi.IRolePersistencePort;
 import com.pragma.powerup.domain.spi.IUserPersistencePort;
 
 import java.time.LocalDate;
@@ -15,10 +16,12 @@ public class UserUseCase implements IUserServicePort {
 
     private final IUserPersistencePort userPersistencePort;
     private final IPasswordEncoderPort passwordEncoderPort;
+    private final IRolePersistencePort rolePersistencePort;
 
-    public UserUseCase(IUserPersistencePort userPersistencePort, IPasswordEncoderPort passwordEncoderPort) {
+    public UserUseCase(IUserPersistencePort userPersistencePort, IPasswordEncoderPort passwordEncoderPort, IRolePersistencePort rolePersistencePort) {
         this.userPersistencePort = userPersistencePort;
         this.passwordEncoderPort = passwordEncoderPort;
+        this.rolePersistencePort = rolePersistencePort;
     }
 
     @Override
@@ -28,8 +31,8 @@ public class UserUseCase implements IUserServicePort {
         validatePhoneNumber(user.getPhoneNumber());
         String passwordEncrypt = passwordEncoderPort.encode(user.getPassword());
         user.setPassword(passwordEncrypt);
-
-        Role ownerRole = new Role(null,"PROPIETARIO");
+        Role ownerRole = rolePersistencePort.findByName("PROPIETARIO").
+                orElseThrow(() -> new RuntimeException("El rol PROPIETARIO no está configurado o no existe."));
         user.setRole(ownerRole);
         userPersistencePort.save(user);
     }
