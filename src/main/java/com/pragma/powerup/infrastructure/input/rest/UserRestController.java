@@ -14,19 +14,21 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
+
 @RestController
 @RequestMapping("/user")
 @RequiredArgsConstructor
 public class UserRestController {
     private final IUserHandler userHandler;
 
-    @Operation(summary = "Add a new user")
+    @Operation(summary = "Agregar un nuevo usuario")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "User created", content = @Content),
-            @ApiResponse(responseCode = "409", description = "User already exist", content = @Content)
+            @ApiResponse(responseCode = "201", description = "Usuario creado", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Usuario ya existe", content = @Content)
     })
     @PostMapping
-    public ResponseEntity<Void> saveUser(@RequestBody UserRequestDto userRequestDto) {
+    public ResponseEntity<Void> saveUser(@Valid @RequestBody UserRequestDto userRequestDto) {
         userHandler.saveUser(userRequestDto);
         return new ResponseEntity<>(HttpStatus.CREATED);
 

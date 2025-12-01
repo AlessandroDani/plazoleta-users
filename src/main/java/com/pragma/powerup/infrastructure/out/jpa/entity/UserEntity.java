@@ -9,7 +9,7 @@ import javax.persistence.*;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "user")
+@Table(name = "USUARIOS")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -19,12 +19,28 @@ public class UserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name= "nombre")
     private String name;
+
+    @Column(name = "apellido")
     private String lastName;
+
+    @Column(name = "numero_documento")
     private String idCardNumber;
+
+    @Column(name = "celular")
     private String phoneNumber;
+
+    @Column(name = "fecha_nacimiento")
     private LocalDate birthDate;
+
+    @Column(name = "correo")
     private String email;
+
+    @Column(name = "clave")
     private String password;
+
+    @Column(name = "id_rol")
     private Long roleId;
 }

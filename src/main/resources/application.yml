@@ -14,7 +14,7 @@ spring:
 
   sql:
     init:
-      mode: always
+      mode: never
 
 appDescription: "Pragma Powerup"
 appVersion: "1.0.0"
