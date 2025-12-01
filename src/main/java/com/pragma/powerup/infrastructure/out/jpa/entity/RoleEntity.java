@@ -19,7 +19,7 @@ public class RoleEntity {
     private Long id;
 
     @Column(name = "nombre")
-    private String roleName;
+    private String name;
 
     @Column(name = "descripcion")
     private String description;

@@ -9,6 +9,8 @@ import com.pragma.powerup.infrastructure.out.jpa.repository.IUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 @Component
 @RequiredArgsConstructor
 public class UserJpaAdapter implements IUserPersistencePort {
@@ -24,5 +26,11 @@ public class UserJpaAdapter implements IUserPersistencePort {
         }
         UserEntity userEntity = userEntityMapper.toEntity(user);
         userRepository.save(userEntity);
+    }
+
+    @Override
+    public Optional<User> getById(Long id) {
+        Optional<UserEntity> userEntity = userRepository.findById(id);
+        return userEntity.map(userEntityMapper::toUser);
     }
 }

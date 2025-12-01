@@ -41,6 +41,7 @@ public class UserEntity {
     @Column(name = "clave")
     private String password;
 
-    @Column(name = "id_rol")
-    private Long roleId;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "id_rol")
+    private RoleEntity role;
 }

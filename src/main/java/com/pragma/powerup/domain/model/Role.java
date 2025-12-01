@@ -2,13 +2,13 @@ package com.pragma.powerup.domain.model;
 
 public class Role {
     private Long id;
-    private String roleName;
-    private String roleDescription;
+    private String name;
+    private String description;
 
-    public Role(Long id, String roleName, String roleDescription) {
+    public Role(Long id, String name, String description) {
         this.id = id;
-        this.roleName = roleName;
-        this.roleDescription = roleDescription;
+        this.name = name;
+        this.description = description;
     }
 
     public Long getId() {
@@ -19,19 +19,19 @@ public class Role {
         this.id = id;
     }
 
-    public String getRoleName() {
-        return roleName;
+    public String getName() {
+        return name;
     }
 
-    public void setRoleName(String roleName) {
-        this.roleName = roleName;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public String getRoleDescription() {
-        return roleDescription;
+    public String getDescription() {
+        return description;
     }
 
-    public void setRoleDescription(String roleDescription) {
-        this.roleDescription = roleDescription;
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

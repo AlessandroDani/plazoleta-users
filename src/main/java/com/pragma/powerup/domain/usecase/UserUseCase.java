@@ -38,6 +38,11 @@ public class UserUseCase implements IUserServicePort {
         userPersistencePort.save(user);
     }
 
+    @Override
+    public User getById(Long id) {
+        return userPersistencePort.getById(id).orElseThrow(() -> new RuntimeException("Usuario no existe"));
+    }
+
     private void validateAge(LocalDate date) {
         LocalDate today = LocalDate.now();
         Period period = Period.between(date, today);

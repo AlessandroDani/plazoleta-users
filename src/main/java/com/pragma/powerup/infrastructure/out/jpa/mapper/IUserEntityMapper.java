@@ -10,9 +10,9 @@ import org.mapstruct.ReportingPolicy;
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
         unmappedSourcePolicy = ReportingPolicy.IGNORE)
 public interface IUserEntityMapper {
-    @Mapping(source = "role.id", target = "roleId")
+    @Mapping(source = "role.id", target = "role.id")
     UserEntity toEntity(User user);
 
-    @Mapping(target = "role", ignore = true)
+
     User toUser(UserEntity userEntity);
 }
