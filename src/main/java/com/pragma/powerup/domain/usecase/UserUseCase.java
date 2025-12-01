@@ -29,6 +29,7 @@ public class UserUseCase implements IUserServicePort {
         validateAge(user.getBirthDate());
         validateEmail(user.getEmail());
         validatePhoneNumber(user.getPhoneNumber());
+        validateIdCardNumber(user.getIdCardNumber());
         String passwordEncrypt = passwordEncoderPort.encode(user.getPassword());
         user.setPassword(passwordEncrypt);
         Role ownerRole = rolePersistencePort.findByName("PROPIETARIO").
@@ -58,6 +59,12 @@ public class UserUseCase implements IUserServicePort {
     private void validateEmail(String email) {
         if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
             throw new DomainValidateException("Formato de email no válido");
+        }
+    }
+
+    private void validateIdCardNumber(String idCardNumber) {
+        if (!idCardNumber.matches("^\\d+$")) {
+            throw new DomainValidateException("El número de documento debe ser solo numeros");
         }
     }
 }

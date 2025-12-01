@@ -39,7 +39,7 @@ class UserUseCaseTest {
     private User testUser;
     private Role testRole;
     private User testUserNotAdult;
-    private User testUserLongPassword;
+    private User testUserIdLetter;
     private User testUserInvalidPhone;
     private User testUserInvalidEmail;
 
@@ -55,7 +55,7 @@ class UserUseCaseTest {
                 .birthDate(LocalDate.of(2001, 10, 1))
                 .email("test@pragma.com")
                 .password("Password123*")
-                .role(null)
+                .role(testRole)
                 .build();
 
         testUserNotAdult = User.builder()
@@ -67,23 +67,23 @@ class UserUseCaseTest {
                 .birthDate(LocalDate.of(2010, 10, 1))
                 .email("test@pragma.com")
                 .password("Password123*")
-                .role(null)
+                .role(testRole)
                 .build();
 
-        testUserLongPassword = User.builder()
-                .id(null).name("Alex").lastName("Martinez").idCardNumber("12345678")
+        testUserIdLetter = User.builder()
+                .id(null).name("Alex").lastName("Martinez").idCardNumber("12345ABCD678")
                 .phoneNumber("3105551234").birthDate(LocalDate.now().minusYears(30))
                 .email("test@pragma.com")
-                .password("ContrasenaLarga1234")
-                .role(null)
+                .password("Contrasena14")
+                .role(testRole)
                 .build();
 
         testUserInvalidPhone = User.builder()
                 .id(null).name("Alex").lastName("Martinez").idCardNumber("12345678")
                 .birthDate(LocalDate.now().minusYears(30)).email("test@pragma.com")
                 .password("Password123*")
-                .phoneNumber("310555123A")
-                .role(null)
+                .phoneNumber("3105551P3A")
+                .role(testRole)
                 .build();
 
         testUserInvalidEmail = User.builder()
@@ -91,7 +91,7 @@ class UserUseCaseTest {
                 .phoneNumber("3105551234").birthDate(LocalDate.now().minusYears(30))
                 .password("Password123*")
                 .email("testpragmacom")
-                .role(null)
+                .role(testRole)
                 .build();
     }
 
@@ -128,12 +128,9 @@ class UserUseCaseTest {
     }
 
     @Test
-    void saveShouldThrowExceptionWhenPasswordIsTooLong() {
-        when(rolePersistencePort.findByName(anyString())).thenReturn(Optional.of(testRole));
-        when(passwordEncoderPort.encode(any(String.class))).thenReturn("hashedPassword");
-
+    void saveShouldThrowExceptionWhenIdHasLetter() {
         assertThrows(DomainValidateException.class, () ->
-            userUseCase.save(testUserLongPassword)
+            userUseCase.save(testUserIdLetter)
         );
 
         verify(rolePersistencePort, never()).findByName(anyString());
@@ -142,9 +139,6 @@ class UserUseCaseTest {
 
     @Test
     void saveShouldThrowExceptionWhenPhoneNumberContainsLetters() {
-        when(rolePersistencePort.findByName(anyString())).thenReturn(Optional.of(testRole));
-        when(passwordEncoderPort.encode(any(String.class))).thenReturn("hashedPassword");
-
         assertThrows(DomainValidateException.class, () ->
             userUseCase.save(testUserInvalidPhone)
         );
