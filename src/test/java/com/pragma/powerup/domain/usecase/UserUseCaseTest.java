@@ -1,7 +1,8 @@
 package com.pragma.powerup.domain.usecase;
 
-import com.pragma.powerup.domain.exception.DomainValidateException;
+import com.pragma.powerup.domain.exception.RoleNotFoundException;
 import com.pragma.powerup.domain.exception.UserNotAdultException;
+import com.pragma.powerup.domain.exception.UserNotFoundException;
 import com.pragma.powerup.domain.model.Role;
 import com.pragma.powerup.domain.model.User;
 import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
@@ -17,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -39,9 +41,6 @@ class UserUseCaseTest {
     private User testUser;
     private Role testRole;
     private User testUserNotAdult;
-    private User testUserIdLetter;
-    private User testUserInvalidPhone;
-    private User testUserInvalidEmail;
 
     @BeforeEach
     void setUp() {
@@ -69,31 +68,8 @@ class UserUseCaseTest {
                 .password("Password123*")
                 .role(testRole)
                 .build();
-
-        testUserIdLetter = User.builder()
-                .id(null).name("Alex").lastName("Martinez").idCardNumber("12345ABCD678")
-                .phoneNumber("3105551234").birthDate(LocalDate.now().minusYears(30))
-                .email("test@pragma.com")
-                .password("Contrasena14")
-                .role(testRole)
-                .build();
-
-        testUserInvalidPhone = User.builder()
-                .id(null).name("Alex").lastName("Martinez").idCardNumber("12345678")
-                .birthDate(LocalDate.now().minusYears(30)).email("test@pragma.com")
-                .password("Password123*")
-                .phoneNumber("3105551P3A")
-                .role(testRole)
-                .build();
-
-        testUserInvalidEmail = User.builder()
-                .id(null).name("Alex").lastName("Martinez").idCardNumber("12345678")
-                .phoneNumber("3105551234").birthDate(LocalDate.now().minusYears(30))
-                .password("Password123*")
-                .email("testpragmacom")
-                .role(testRole)
-                .build();
     }
+
 
     @Test
     void saveEncodePassword() {
@@ -108,9 +84,9 @@ class UserUseCaseTest {
     }
 
     @Test
-    void saveExceptionUserIsNotAdult(){
+    void saveExceptionUserIsNotAdult() {
         assertThrows(UserNotAdultException.class, () ->
-            userUseCase.save(testUserNotAdult)
+                userUseCase.save(testUserNotAdult)
         );
         verify(rolePersistencePort, never()).findByName(anyString());
         verify(passwordEncoderPort, never()).encode(anyString());
@@ -118,7 +94,18 @@ class UserUseCaseTest {
     }
 
     @Test
-    void saveShouldFindAndAssignRole(){
+    void saveShouldThrowExceptionWhenRoleNotFound() {
+        when(rolePersistencePort.findByName(anyString())).thenReturn(Optional.empty());
+
+        assertThrows(RoleNotFoundException.class, () ->
+                userUseCase.save(testUser)
+        );
+
+        verify(userPersistencePort, never()).save(any(User.class));
+    }
+
+    @Test
+    void saveShouldFindAndAssignRole() {
         when(rolePersistencePort.findByName("PROPIETARIO")).thenReturn(Optional.of(testRole));
         when(passwordEncoderPort.encode(any(String.class))).thenReturn("hashedPassword");
 
@@ -128,34 +115,43 @@ class UserUseCaseTest {
     }
 
     @Test
-    void saveShouldThrowExceptionWhenIdHasLetter() {
-        assertThrows(DomainValidateException.class, () ->
-            userUseCase.save(testUserIdLetter)
-        );
+    void saveUserSuccessfully() {
+        when(rolePersistencePort.findByName(anyString())).thenReturn(Optional.of(testRole));
+        when(passwordEncoderPort.encode(any(String.class))).thenReturn("hashedPassword");
 
-        verify(rolePersistencePort, never()).findByName(anyString());
-        verify(userPersistencePort, never()).save(any(User.class));
+        userUseCase.save(testUser);
+
+        verify(rolePersistencePort, times(1)).findByName("PROPIETARIO");
+        verify(passwordEncoderPort, times(1)).encode("Password123*");
+        verify(userPersistencePort, times(1)).save(any(User.class));
+
+        verifyNoMoreInteractions(rolePersistencePort, passwordEncoderPort, userPersistencePort);
     }
 
     @Test
-    void saveShouldThrowExceptionWhenPhoneNumberContainsLetters() {
-        assertThrows(DomainValidateException.class, () ->
-            userUseCase.save(testUserInvalidPhone)
-        );
+    void getByIdShouldReturnUserWhenFound() {
+        Long testId = 1L;
+        when(userPersistencePort.getById(testId)).thenReturn(Optional.of(testUser));
 
-        verify(rolePersistencePort, never()).findByName(anyString());
+        User foundUser = userUseCase.getById(testId);
+
+        verify(userPersistencePort, times(1)).getById(testId);
+
+        assertEquals(testUser, foundUser);
     }
 
     @Test
-    void saveShouldThrowExceptionWhenEmailFormatIsInvalid() {
-        assertThrows(DomainValidateException.class, () ->
-            userUseCase.save(testUserInvalidEmail)
+    void getByIdShouldThrowExceptionWhenUserNotFound() {
+        Long nonExistentId = 99L;
+
+        when(userPersistencePort.getById(nonExistentId)).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class, () ->
+                userUseCase.getById(nonExistentId)
         );
 
-        verify(rolePersistencePort, never()).findByName(anyString());
+        verify(userPersistencePort, times(1)).getById(nonExistentId);
     }
-
-
 
 
 }

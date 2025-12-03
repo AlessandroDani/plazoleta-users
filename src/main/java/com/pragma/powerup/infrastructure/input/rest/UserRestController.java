@@ -23,7 +23,9 @@ public class UserRestController {
     @Operation(summary = "Agregar un nuevo usuario")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Usuario creado", content = @Content),
-            @ApiResponse(responseCode = "409", description = "Usuario ya existe", content = @Content)
+            @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o usuario no es mayor de edad", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Documento ya registrado)", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor (Ej: Rol de configuración 'PROPIETARIO' no encontrado)", content = @Content)
     })
     @PostMapping
     public ResponseEntity<Void> saveUser(@Valid @RequestBody UserRequestDto userRequestDto) {
@@ -34,12 +36,13 @@ public class UserRestController {
     @Operation(summary = "Buscar un usuario por id")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Usuario encontrado", content = @Content),
-            @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content)
+            @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
     })
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id){
+    public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
         UserResponseDto user = userHandler.getUserById(id);
-        if(user == null){
+        if (user == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
         return new ResponseEntity<>(user, HttpStatus.OK);
