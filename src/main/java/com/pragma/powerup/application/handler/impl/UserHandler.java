@@ -20,11 +20,16 @@ public class UserHandler implements IUserHandler {
     private final IUserRequestMapper userRequestMapper;
     private final IUserResponseMapper userResponseMapper;
 
+    @Override
+    public void saveOwner(UserRequestDto userRequestDto) {
+        User user = userRequestMapper.toUser(userRequestDto);
+        userService.saveOwner(user);
+    }
 
     @Override
-    public void saveUser(UserRequestDto userRequestDto) {
+    public void saveEmployee(UserRequestDto userRequestDto) {
         User user = userRequestMapper.toUser(userRequestDto);
-        userService.save(user);
+        userService.saveEmployee(user);
     }
 
     @Override

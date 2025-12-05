@@ -18,7 +18,6 @@ public class UserJpaAdapter implements IUserPersistencePort {
     private final IUserRepository userRepository;
     private final IUserEntityMapper userEntityMapper;
 
-
     @Override
     public void save(User user) {
         if(userRepository.findByIdCardNumber(user.getIdCardNumber()).isPresent()){

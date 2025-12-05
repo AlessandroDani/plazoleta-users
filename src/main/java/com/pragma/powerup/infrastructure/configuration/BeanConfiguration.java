@@ -3,6 +3,7 @@ package com.pragma.powerup.infrastructure.configuration;
 import com.pragma.powerup.domain.api.IUserServicePort;
 import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
 import com.pragma.powerup.domain.spi.IRolePersistencePort;
+import com.pragma.powerup.domain.spi.ITokenPort;
 import com.pragma.powerup.domain.spi.IUserPersistencePort;
 import com.pragma.powerup.domain.usecase.UserUseCase;
 import com.pragma.powerup.infrastructure.out.jpa.adapter.UserJpaAdapter;
@@ -31,7 +32,7 @@ public class BeanConfiguration {
     }
 
     @Bean
-    public IUserServicePort userServicePort(IPasswordEncoderPort passwordEncoderPort, IRolePersistencePort rolePersistencePort) {
-        return new UserUseCase(userPersistencePort(), passwordEncoderPort, rolePersistencePort);
+    public IUserServicePort userServicePort(IPasswordEncoderPort passwordEncoderPort, IRolePersistencePort rolePersistencePort, ITokenPort tokenPort) {
+        return new UserUseCase(userPersistencePort(), passwordEncoderPort, rolePersistencePort, tokenPort);
     }
 }
