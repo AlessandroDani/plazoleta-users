@@ -16,6 +16,10 @@ spring:
     init:
       mode: never
 
+jwt:
+  secret: dev-secret
+
+
 appTitle: "Microservicio de Gestión de Usuarios, Arquitectura Hexagonal"
 appDescription: "API para la creación de usuarios, validación de roles y gestión de seguridad. Parte de la solución Power-up"
 appVersion: "1.0.0"
