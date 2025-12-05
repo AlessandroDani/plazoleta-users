@@ -7,4 +7,5 @@ import java.util.Optional;
 
 public interface IUserRepository extends JpaRepository<UserEntity, Long> {
     Optional<UserEntity> findByIdCardNumber(String idCardNumber);
+    Optional<UserEntity> findByEmail(String email);
 }
