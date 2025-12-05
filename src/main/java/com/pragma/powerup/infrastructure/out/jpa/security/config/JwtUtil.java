@@ -19,8 +19,10 @@ public class JwtUtil {
     }
 
 
-    public String create(String username) {
+    public String create(String username, Long userId, String role) {
         return JWT.create()
+                .withClaim("id", userId)
+                .withClaim("role", role)
                 .withSubject(username)
                 .withIssuer("pragma")
                 .withIssuedAt(new Date())

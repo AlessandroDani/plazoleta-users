@@ -1,6 +1,7 @@
 package com.pragma.powerup.infrastructure.input.rest;
 
 import com.pragma.powerup.application.dto.request.LoginDto;
+import com.pragma.powerup.infrastructure.out.jpa.security.config.CustomUserDetails;
 import com.pragma.powerup.infrastructure.out.jpa.security.config.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -25,7 +26,12 @@ public class AuthRestController {
         UsernamePasswordAuthenticationToken login = new UsernamePasswordAuthenticationToken(loginDto.getCorreo(), loginDto.getPassword());
         Authentication authentication = authenticationManager.authenticate(login);
 
-        String jwt = jwtUtil.create(loginDto.getCorreo());
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+
+        Long userId = userDetails.getId();
+        String roleName = userDetails.getRoleName();
+
+        String jwt = jwtUtil.create(loginDto.getCorreo(), userId, roleName);
 
         return ResponseEntity.ok().header(HttpHeaders.AUTHORIZATION, jwt).build();
     }

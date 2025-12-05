@@ -2,9 +2,9 @@ package com.pragma.powerup.infrastructure.out.jpa.security.adapter;
 
 import com.pragma.powerup.infrastructure.out.jpa.entity.UserEntity;
 import com.pragma.powerup.infrastructure.out.jpa.repository.IUserRepository;
+import com.pragma.powerup.infrastructure.out.jpa.security.config.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -29,10 +29,12 @@ public class UserSecurityServices implements UserDetailsService {
                 new SimpleGrantedAuthority(roleName)
         );
 
-        return User.builder()
-                .username(userEntity.getEmail())
-                .password(userEntity.getPassword())
-                .authorities(authorities)
-                .build();
+        return new CustomUserDetails(
+                userEntity.getEmail(),
+                userEntity.getPassword(),
+                authorities,
+                userEntity.getId(),
+                roleName
+        );
     }
 }
