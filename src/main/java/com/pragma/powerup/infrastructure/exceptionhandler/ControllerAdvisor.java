@@ -28,7 +28,7 @@ public class ControllerAdvisor {
 
     @ExceptionHandler(UserNotAdultException.class)
     public ResponseEntity<Map<String, String>> handleUserNotAdultException(UserNotAdultException userNotAdultException) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
                 .body(Collections.singletonMap(MESSAGE, userNotAdultException.getMessage()));
     }
 

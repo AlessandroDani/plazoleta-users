@@ -2,6 +2,10 @@ package com.pragma.powerup.infrastructure.input.rest;
 
 import com.pragma.powerup.application.dto.request.UserRequestDto;
 import com.pragma.powerup.application.handler.IUserHandler;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,25 +19,30 @@ import javax.validation.Valid;
 public class UserRestController {
     private final IUserHandler userHandler;
 
-//    @Operation(summary = "Agregar un nuevo usuario")
-//    @ApiResponses(value = {
-//            @ApiResponse(responseCode = "201", description = "Usuario creado", content = @Content),
-//            @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o usuario no es mayor de edad", content = @Content),
-//            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Documento ya registrado)", content = @Content),
-//            @ApiResponse(responseCode = "500", description = "Error interno del servidor (Ej: Rol de configuración 'PROPIETARIO' no encontrado)", content = @Content)
-//    })
-//    @PostMapping
-//    public ResponseEntity<Void> saveUser(@Valid @RequestBody UserRequestDto userRequestDto) {
-//        userHandler.saveUser(userRequestDto);
-//        return new ResponseEntity<>(HttpStatus.CREATED);
-//    }
-
+    @Operation(summary = "Agregar un nuevo usuario propietario")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Usuario propietario creado", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Acceso Denegado: Su rol no está autorizado para crear este tipo de usuario", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content),
+            @ApiResponse(responseCode = "422", description = "Usuario es menor de edad", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
     @PostMapping("/propietario")
     public ResponseEntity<Void> saveOwner(@Valid @RequestBody UserRequestDto userRequestDto) {
         userHandler.saveOwner(userRequestDto);
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
+    @Operation(summary = "Agregar un nuevo usuario empleado")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Usuario empleado creado", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Acceso Denegado: Su rol no está autorizado para crear este tipo de usuario", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content),
+            @ApiResponse(responseCode = "422", description = "Usuario es menor de edad", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
     @PostMapping("/empleado")
     public ResponseEntity<Void> saveEmployee(@Valid @RequestBody UserRequestDto userRequestDto) {
         userHandler.saveEmployee(userRequestDto);

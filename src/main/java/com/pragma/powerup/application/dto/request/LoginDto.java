@@ -16,7 +16,7 @@ public class LoginDto {
     @NotBlank(message = "El correo electronico es obligatorio")
     @Email(message = "El formato de email no es válido")
     @JsonProperty("correo")
-    private String correo;
+    private String email;
 
     @Schema(description = "Contraseña del usuario", example = "contraseña123*")
     @NotBlank(message = "La contraseña es obligatoria")
