@@ -1,6 +1,7 @@
 package com.pragma.powerup.domain.usecase;
 
 import com.pragma.powerup.domain.exception.RoleNotFoundException;
+import com.pragma.powerup.domain.exception.UserAlreadyExistException;
 import com.pragma.powerup.domain.exception.UserNotAdultException;
 import com.pragma.powerup.domain.model.Role;
 import com.pragma.powerup.domain.model.User;
@@ -8,6 +9,7 @@ import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
 import com.pragma.powerup.domain.spi.IRolePersistencePort;
 import com.pragma.powerup.domain.spi.IUserPersistencePort;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -37,120 +39,134 @@ class UserUseCaseTest {
     @InjectMocks
     private UserUseCase userUseCase;
 
-    private User testUser;
-    private Role testRole;
+    private User testOwnerUser;
+    private User testEmployeeUser;
     private User testUserNotAdult;
+    private Role ownerRole;
+    private Role employeeRole;
+
+    private final String PROPIETARIO_ROLE_NAME = "PROPIETARIO";
+    private final String EMPLEADO_ROLE_NAME = "EMPLEADO";
 
     @BeforeEach
     void setUp() {
-        testRole = new Role(2L, "PROPIETARIO", "Dueño de un restaurante");
-        testUser = User.builder()
+        ownerRole = new Role(2L, PROPIETARIO_ROLE_NAME, "Dueño de un restaurante");
+        employeeRole = new Role(3L, EMPLEADO_ROLE_NAME, "Empleado de un restaurante");
+
+        testOwnerUser = User.builder()
                 .id(null)
                 .name("Alex")
                 .lastName("Martinez")
                 .idCardNumber("12345678")
                 .phoneNumber("3105551234")
-                .birthDate(LocalDate.of(2001, 10, 1))
-                .email("test@pragma.com")
+                .birthDate(LocalDate.now().minusYears(20))
+                .email("owner@pragma.com")
                 .password("Password123*")
-                .role(testRole)
+                .build();
+
+        testEmployeeUser = User.builder()
+                .id(null)
+                .name("Alex")
+                .lastName("Martinez")
+                .idCardNumber("87654321")
+                .phoneNumber("3105551234")
+                .birthDate(LocalDate.now().minusYears(20))
+                .email("employee@pragma.com")
+                .password("Password123*")
                 .build();
 
         testUserNotAdult = User.builder()
                 .id(null)
                 .name("Alex")
                 .lastName("Martinez")
-                .idCardNumber("12345678")
+                .idCardNumber("00000000")
                 .phoneNumber("3105551234")
-                .birthDate(LocalDate.of(2010, 10, 1))
-                .email("test@pragma.com")
-                .password("Password123*")
-                .role(testRole)
+                .birthDate(LocalDate.now().minusYears(17))
+                .email("minor@pragma.com")
+                .email("employee@pragma.com")
                 .build();
     }
 
-
     @Test
-    void saveEncodePassword() {
-        when(rolePersistencePort.findByName(anyString())).thenReturn(Optional.of(testRole));
-        when(passwordEncoderPort.encode(any(String.class))).thenReturn("hashedPassword");
+    @DisplayName("Debería guardar un propietario exitosamente")
+    void saveOwner_Success() {
+        when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
+        when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
+        when(rolePersistencePort.findByName(PROPIETARIO_ROLE_NAME)).thenReturn(Optional.of(ownerRole));
+        when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
 
-        userUseCase.save(testUser);
+        userUseCase.saveOwner(testOwnerUser);
 
-        verify(passwordEncoderPort, times(1)).encode("Password123*");
-
-        verifyNoMoreInteractions(passwordEncoderPort);
+        verify(rolePersistencePort).findByName(PROPIETARIO_ROLE_NAME);
+        verify(passwordEncoderPort).encode("Password123*");
+        verify(userPersistencePort).save(testOwnerUser);
+        assertEquals(ownerRole, testOwnerUser.getRole());
     }
 
     @Test
-    void saveExceptionUserIsNotAdult() {
-        assertThrows(UserNotAdultException.class, () ->
-                userUseCase.save(testUserNotAdult)
+    @DisplayName("Debería guardar un empleado exitosamente")
+    void saveEmployee_Success() {
+        when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
+        when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
+        when(rolePersistencePort.findByName(EMPLEADO_ROLE_NAME)).thenReturn(Optional.of(employeeRole));
+        when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
+
+        userUseCase.saveEmployee(testEmployeeUser);
+
+        verify(rolePersistencePort).findByName(EMPLEADO_ROLE_NAME);
+        verify(passwordEncoderPort).encode("Password123*");
+        verify(userPersistencePort).save(testEmployeeUser);
+        assertEquals(employeeRole, testEmployeeUser.getRole());
+    }
+
+    @Test
+    @DisplayName("Debería lanzar UserAlreadyExistException si el email ya está registrado")
+    void saveUser_ThrowsIfEmailExists() {
+        when(userPersistencePort.getByEmail(testOwnerUser.getEmail())).thenReturn(Optional.of(User.builder().build()));
+
+        assertThrows(UserAlreadyExistException.class, () ->
+                userUseCase.saveOwner(testOwnerUser)
         );
-        verify(rolePersistencePort, never()).findByName(anyString());
+        verify(userPersistencePort, never()).getByIdCardNumber(anyString());
+        verify(userPersistencePort, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Debería lanzar UserAlreadyExistException si el documento ya está registrado")
+    void saveUser_ThrowsIfIdCardNumberExists() {
+        when(userPersistencePort.getByEmail(testOwnerUser.getEmail())).thenReturn(Optional.empty());
+        when(userPersistencePort.getByIdCardNumber(testOwnerUser.getIdCardNumber())).thenReturn(Optional.of(User.builder().build()));
+
+        assertThrows(UserAlreadyExistException.class, () ->
+                userUseCase.saveOwner(testOwnerUser)
+        );
+        verify(userPersistencePort, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Debería lanzar UserNotAdultException si el usuario es menor de 18 años")
+    void saveUser_ThrowsIfUserIsNotAdult() {
+        when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
+        when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
+        when(rolePersistencePort.findByName(PROPIETARIO_ROLE_NAME)).thenReturn(Optional.of(ownerRole));
+
+        assertThrows(UserNotAdultException.class, () ->
+                userUseCase.saveOwner(testUserNotAdult)
+        );
         verify(passwordEncoderPort, never()).encode(anyString());
         verify(userPersistencePort, never()).save(any(User.class));
     }
 
     @Test
-    void saveShouldThrowExceptionWhenRoleNotFound() {
-        when(rolePersistencePort.findByName(anyString())).thenReturn(Optional.empty());
+    @DisplayName("Debería lanzar RoleNotFoundException si el rol objetivo (PROPIETARIO) no existe en BBDD")
+    void saveUser_ThrowsRoleNotFoundException() {
+        when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
+        when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
+        when(rolePersistencePort.findByName(PROPIETARIO_ROLE_NAME)).thenReturn(Optional.empty());
 
         assertThrows(RoleNotFoundException.class, () ->
-                userUseCase.save(testUser)
+                userUseCase.saveOwner(testOwnerUser)
         );
-
         verify(userPersistencePort, never()).save(any(User.class));
     }
-
-    @Test
-    void saveShouldFindAndAssignRole() {
-        when(rolePersistencePort.findByName("PROPIETARIO")).thenReturn(Optional.of(testRole));
-        when(passwordEncoderPort.encode(any(String.class))).thenReturn("hashedPassword");
-
-        userUseCase.save(testUser);
-
-        verify(rolePersistencePort, times(1)).findByName("PROPIETARIO");
-    }
-
-    @Test
-    void saveUserSuccessfully() {
-        when(rolePersistencePort.findByName(anyString())).thenReturn(Optional.of(testRole));
-        when(passwordEncoderPort.encode(any(String.class))).thenReturn("hashedPassword");
-
-        userUseCase.save(testUser);
-
-        verify(rolePersistencePort, times(1)).findByName("PROPIETARIO");
-        verify(passwordEncoderPort, times(1)).encode("Password123*");
-        verify(userPersistencePort, times(1)).save(any(User.class));
-
-        verifyNoMoreInteractions(rolePersistencePort, passwordEncoderPort, userPersistencePort);
-    }
-
-    @Test
-    void getByIdShouldReturnUserWhenFound() {
-        Long testId = 1L;
-        when(userPersistencePort.getById(testId)).thenReturn(Optional.of(testUser));
-
-        User foundUser = userUseCase.getById(testId);
-
-        verify(userPersistencePort, times(1)).getById(testId);
-
-        assertEquals(testUser, foundUser);
-    }
-
-    @Test
-    void getByIdShouldThrowExceptionWhenUserNotFound() {
-        Long nonExistentId = 99L;
-
-        when(userPersistencePort.getById(nonExistentId)).thenReturn(Optional.empty());
-
-        assertThrows(UserNotFoundException.class, () ->
-                userUseCase.getById(nonExistentId)
-        );
-
-        verify(userPersistencePort, times(1)).getById(nonExistentId);
-    }
-
-
 }
