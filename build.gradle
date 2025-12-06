@@ -4,9 +4,6 @@ plugins {
 	id 'java'
 	id 'jacoco'
 }
-
-ext['spring-security.version'] = '5.8.11'
-
 group = 'com.pragma.powerup'
 version = '0.0.1-SNAPSHOT'
 sourceCompatibility = '11'
@@ -30,15 +27,6 @@ ext {
 	openApiVersion = "1.6.11"
 }
 
-configurations.all {
-    resolutionStrategy {
-        eachDependency { details ->
-            if (details.requested.group == 'org.springframework.security') {
-                details.useVersion project.ext['spring-security.version']
-            }
-        }
-    }
-}
 
 
 dependencies {
