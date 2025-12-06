@@ -33,6 +33,11 @@ public class UserUseCase implements IUserServicePort {
         saveUserWithRole(user, "EMPLEADO");
     }
 
+    @Override
+    public User getById(Long id) {
+        return userPersistencePort.getById(id).orElseThrow(UserNotFoundException::new);
+    }
+
     private void saveUserWithRole(User user, String targetRoleName) {
         validateUserExist(user);
         Role targetRole = rolePersistencePort.findByName(targetRoleName)
