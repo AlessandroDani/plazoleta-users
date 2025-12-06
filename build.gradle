@@ -4,7 +4,6 @@ plugins {
 	id 'java'
 	id 'jacoco'
 }
-
 group = 'com.pragma.powerup'
 version = '0.0.1-SNAPSHOT'
 sourceCompatibility = '11'
@@ -28,11 +27,14 @@ ext {
 	openApiVersion = "1.6.11"
 }
 
+
+
 dependencies {
 	implementation "org.springframework.boot:spring-boot-starter-data-jpa:${springBootVersion}"
 	implementation "org.springframework.boot:spring-boot-starter-validation:${springBootVersion}"
 	implementation "org.springframework.boot:spring-boot-starter-web:${springBootVersion}"
-    implementation "org.springframework.boot:spring-boot-starter-security:${springBootVersion}"
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation("com.auth0:java-jwt:4.4.0")
 	developmentOnly "org.springframework.boot:spring-boot-devtools:${springBootVersion}"
 	testImplementation "org.springframework.boot:spring-boot-starter-test:${springBootVersion}"
 

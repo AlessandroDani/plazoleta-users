@@ -1,9 +1,7 @@
 package com.pragma.powerup.domain.usecase;
 
 import com.pragma.powerup.domain.api.IUserServicePort;
-import com.pragma.powerup.domain.exception.RoleNotFoundException;
-import com.pragma.powerup.domain.exception.UserNotAdultException;
-import com.pragma.powerup.domain.exception.UserNotFoundException;
+import com.pragma.powerup.domain.exception.*;
 import com.pragma.powerup.domain.model.Role;
 import com.pragma.powerup.domain.model.User;
 import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
@@ -26,19 +24,26 @@ public class UserUseCase implements IUserServicePort {
     }
 
     @Override
-    public void save(User user) {
-        validateAge(user.getBirthDate());
-        String passwordEncrypt = passwordEncoderPort.encode(user.getPassword());
-        user.setPassword(passwordEncrypt);
-        Role ownerRole = rolePersistencePort.findByName("PROPIETARIO").
-                orElseThrow(RoleNotFoundException::new);
-        user.setRole(ownerRole);
-        userPersistencePort.save(user);
+    public void saveOwner(User user) {
+        saveUserWithRole(user, "PROPIETARIO");
     }
 
     @Override
-    public User getById(Long id) {
-        return userPersistencePort.getById(id).orElseThrow(UserNotFoundException::new);
+    public void saveEmployee(User user) {
+        saveUserWithRole(user, "EMPLEADO");
+    }
+
+    private void saveUserWithRole(User user, String targetRoleName) {
+        validateUserExist(user);
+        Role targetRole = rolePersistencePort.findByName(targetRoleName)
+                .orElseThrow(RoleNotFoundException::new);
+        user.setRole(targetRole);
+        validateAge(user.getBirthDate());
+
+        String passwordEncrypt = passwordEncoderPort.encode(user.getPassword());
+        user.setPassword(passwordEncrypt);
+
+        userPersistencePort.save(user);
     }
 
     private void validateAge(LocalDate date) {
@@ -46,6 +51,15 @@ public class UserUseCase implements IUserServicePort {
         Period period = Period.between(date, today);
         if (period.getYears() < 18) {
             throw new UserNotAdultException();
+        }
+    }
+
+    private void validateUserExist(User user) {
+        if (userPersistencePort.getByEmail(user.getEmail()).isPresent()) {
+            throw new UserAlreadyExistException("Ya existe un usuario con ese correo electronico");
+        }
+        if (userPersistencePort.getByIdCardNumber(user.getIdCardNumber()).isPresent()) {
+            throw new UserAlreadyExistException("Ya existe un usuario con ese documento de identidad");
         }
     }
 }
