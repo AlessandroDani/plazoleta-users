@@ -1,9 +1,9 @@
 package com.pragma.powerup.infrastructure.exceptionhandler;
 
 import com.pragma.powerup.domain.exception.RoleNotFoundException;
+import com.pragma.powerup.domain.exception.UserAlreadyExistException;
 import com.pragma.powerup.domain.exception.UserNotAdultException;
 import com.pragma.powerup.domain.exception.UserNotFoundException;
-import com.pragma.powerup.infrastructure.exception.UserAlreadyExistException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;

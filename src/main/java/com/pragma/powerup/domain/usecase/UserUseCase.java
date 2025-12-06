@@ -1,10 +1,7 @@
 package com.pragma.powerup.domain.usecase;
 
 import com.pragma.powerup.domain.api.IUserServicePort;
-import com.pragma.powerup.domain.exception.RoleNotAllowedForCreationException;
-import com.pragma.powerup.domain.exception.RoleNotFoundException;
-import com.pragma.powerup.domain.exception.UserNotAdultException;
-import com.pragma.powerup.domain.exception.UserNotFoundException;
+import com.pragma.powerup.domain.exception.*;
 import com.pragma.powerup.domain.model.Role;
 import com.pragma.powerup.domain.model.User;
 import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
@@ -31,6 +28,7 @@ public class UserUseCase implements IUserServicePort {
 
     @Override
     public void saveOwner(User user) {
+        validateUser(user);
         String roleLog = tokenPort.getRoleFromToken();
         if (!"ROLE_ADMINISTRADOR".equals(roleLog)) {
             throw new RoleNotAllowedForCreationException("Solo un Administrador puede crear propietarios.");
@@ -43,9 +41,10 @@ public class UserUseCase implements IUserServicePort {
 
     @Override
     public void saveEmployee(User user) {
+        validateUser(user);
         String roleLog = tokenPort.getRoleFromToken();
         if (!"ROLE_PROPIETARIO".equals(roleLog)) {
-            throw new RoleNotAllowedForCreationException("Solo un PROPIETARIO puede crear empleados.");
+            throw new RoleNotAllowedForCreationException("Solo un Propietario puede crear empleados.");
         }
 
         Role ownerRole = rolePersistencePort.findByName("EMPLEADO")
@@ -71,6 +70,15 @@ public class UserUseCase implements IUserServicePort {
         Period period = Period.between(date, today);
         if (period.getYears() < 18) {
             throw new UserNotAdultException();
+        }
+    }
+
+    private void validateUser(User user){
+        if(userPersistencePort.getByEmail(user.getEmail()).isPresent()) {
+            throw new UserAlreadyExistException("Ya existe un usuario con ese correo electronico");
+        }
+        if(userPersistencePort.getByIdCardNumber(user.getIdCardNumber()).isPresent()) {
+            throw new UserAlreadyExistException("Ya existe un usuario con ese documento de identidad");
         }
     }
 }
