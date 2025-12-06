@@ -5,5 +5,4 @@ import com.pragma.powerup.domain.model.User;
 public interface IUserServicePort {
     void saveOwner(User user);
     void saveEmployee(User user);
-    User getById(Long id);
 }

@@ -28,29 +28,34 @@ public class UserUseCase implements IUserServicePort {
 
     @Override
     public void saveOwner(User user) {
-        validateUser(user);
-        String roleLog = tokenPort.getRoleFromToken();
-        if (!"ROLE_ADMINISTRADOR".equals(roleLog)) {
-            throw new RoleNotAllowedForCreationException("Solo un Administrador puede crear propietarios.");
-        }
-        Role ownerRole = rolePersistencePort.findByName("PROPIETARIO")
-                .orElseThrow(RoleNotFoundException::new);
-        user.setRole(ownerRole);
-        saveUserNew(user);
+        saveUserWithRole(user,
+                "ROLE_ADMINISTRADOR",
+                "Solo un Administrador puede crear propietarios.",
+                "PROPIETARIO");
     }
 
     @Override
     public void saveEmployee(User user) {
-        validateUser(user);
-        String roleLog = tokenPort.getRoleFromToken();
-        if (!"ROLE_PROPIETARIO".equals(roleLog)) {
-            throw new RoleNotAllowedForCreationException("Solo un Propietario puede crear empleados.");
-        }
+        saveUserWithRole(user,
+                "ROLE_PROPIETARIO",
+                "Solo un Propietario puede crear empleados.",
+                "EMPLEADO");
+    }
 
-        Role ownerRole = rolePersistencePort.findByName("EMPLEADO")
+    private void saveUserWithRole(User user, String requiredCreatorRole, String roleNotAllowedMessage, String targetRoleName) {
+        validateUser(user);
+        validateCreatorRole(requiredCreatorRole, roleNotAllowedMessage);
+        Role targetRole = rolePersistencePort.findByName(targetRoleName)
                 .orElseThrow(RoleNotFoundException::new);
-        user.setRole(ownerRole);
+        user.setRole(targetRole);
         saveUserNew(user);
+    }
+
+    private void validateCreatorRole(String requiredRole, String exceptionMessage) {
+        String roleLog = tokenPort.getRoleFromToken();
+        if (!requiredRole.equals(roleLog)) {
+            throw new RoleNotAllowedForCreationException(exceptionMessage);
+        }
     }
 
     private void saveUserNew(User user) {
@@ -58,11 +63,6 @@ public class UserUseCase implements IUserServicePort {
         String passwordEncrypt = passwordEncoderPort.encode(user.getPassword());
         user.setPassword(passwordEncrypt);
         userPersistencePort.save(user);
-    }
-
-    @Override
-    public User getById(Long id) {
-        return userPersistencePort.getById(id).orElseThrow(UserNotFoundException::new);
     }
 
     private void validateAge(LocalDate date) {
@@ -73,11 +73,11 @@ public class UserUseCase implements IUserServicePort {
         }
     }
 
-    private void validateUser(User user){
-        if(userPersistencePort.getByEmail(user.getEmail()).isPresent()) {
+    private void validateUser(User user) {
+        if (userPersistencePort.getByEmail(user.getEmail()).isPresent()) {
             throw new UserAlreadyExistException("Ya existe un usuario con ese correo electronico");
         }
-        if(userPersistencePort.getByIdCardNumber(user.getIdCardNumber()).isPresent()) {
+        if (userPersistencePort.getByIdCardNumber(user.getIdCardNumber()).isPresent()) {
             throw new UserAlreadyExistException("Ya existe un usuario con ese documento de identidad");
         }
     }
