@@ -2,7 +2,6 @@ package com.pragma.powerup.domain.usecase;
 
 import com.pragma.powerup.domain.exception.RoleNotFoundException;
 import com.pragma.powerup.domain.exception.UserNotAdultException;
-import com.pragma.powerup.domain.exception.UserNotFoundException;
 import com.pragma.powerup.domain.model.Role;
 import com.pragma.powerup.domain.model.User;
 import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
