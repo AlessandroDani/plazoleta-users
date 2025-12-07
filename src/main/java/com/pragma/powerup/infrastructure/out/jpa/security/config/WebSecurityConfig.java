@@ -21,6 +21,9 @@ public class WebSecurityConfig {
     private final AuthExceptionEntryPoint authExceptionEntryPoint;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
+    private static final String ADMINISTRADOR = "ADMINISTRADOR";
+    private static final String PROPIETARIO = "PROPIETARIO";
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -33,9 +36,9 @@ public class WebSecurityConfig {
                 .and()
                 .authorizeRequests()
                 .antMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
-                .antMatchers(HttpMethod.POST, "/api/usuario/propietario").hasRole("ADMINISTRADOR")
-                .antMatchers(HttpMethod.POST, "/api/usuario/empleado").hasRole("PROPIETARIO")
-                .antMatchers(HttpMethod.GET, "/api/usuario/{id}").hasRole("ADMINISTRADOR")
+                .antMatchers(HttpMethod.GET, "/api/usuario/{id}").hasRole(ADMINISTRADOR)
+                .antMatchers(HttpMethod.POST, "/api/usuario/propietario").hasRole(ADMINISTRADOR)
+                .antMatchers(HttpMethod.POST, "/api/usuario/empleado").hasRole(PROPIETARIO)
                 .antMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .anyRequest()
                 .authenticated()

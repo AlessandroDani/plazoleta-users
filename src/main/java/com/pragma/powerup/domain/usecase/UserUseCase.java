@@ -39,11 +39,11 @@ public class UserUseCase implements IUserServicePort {
     }
 
     private void saveUserWithRole(User user, String targetRoleName) {
+        validateAge(user.getBirthDate());
         validateUserExist(user);
         Role targetRole = rolePersistencePort.findByName(targetRoleName)
                 .orElseThrow(RoleNotFoundException::new);
         user.setRole(targetRole);
-        validateAge(user.getBirthDate());
 
         String passwordEncrypt = passwordEncoderPort.encode(user.getPassword());
         user.setPassword(passwordEncrypt);

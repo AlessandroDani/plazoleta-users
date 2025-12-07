@@ -45,13 +45,13 @@ class UserUseCaseTest {
     private Role ownerRole;
     private Role employeeRole;
 
-    private final String PROPIETARIO_ROLE_NAME = "PROPIETARIO";
-    private final String EMPLEADO_ROLE_NAME = "EMPLEADO";
+    private static final String PROPIETARIO = "PROPIETARIO";
+    private static final String EMPLEADO = "EMPLEADO";
 
     @BeforeEach
     void setUp() {
-        ownerRole = new Role(2L, PROPIETARIO_ROLE_NAME, "Dueño de un restaurante");
-        employeeRole = new Role(3L, EMPLEADO_ROLE_NAME, "Empleado de un restaurante");
+        ownerRole = new Role(2L, PROPIETARIO, "Dueño de un restaurante");
+        employeeRole = new Role(3L, EMPLEADO, "Empleado de un restaurante");
 
         testOwnerUser = User.builder()
                 .id(null)
@@ -92,12 +92,12 @@ class UserUseCaseTest {
     void saveOwner_Success() {
         when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
         when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
-        when(rolePersistencePort.findByName(PROPIETARIO_ROLE_NAME)).thenReturn(Optional.of(ownerRole));
+        when(rolePersistencePort.findByName(PROPIETARIO)).thenReturn(Optional.of(ownerRole));
         when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
 
         userUseCase.saveOwner(testOwnerUser);
 
-        verify(rolePersistencePort).findByName(PROPIETARIO_ROLE_NAME);
+        verify(rolePersistencePort).findByName(PROPIETARIO);
         verify(passwordEncoderPort).encode("Password123*");
         verify(userPersistencePort).save(testOwnerUser);
         assertEquals(ownerRole, testOwnerUser.getRole());
@@ -108,12 +108,12 @@ class UserUseCaseTest {
     void saveEmployee_Success() {
         when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
         when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
-        when(rolePersistencePort.findByName(EMPLEADO_ROLE_NAME)).thenReturn(Optional.of(employeeRole));
+        when(rolePersistencePort.findByName(EMPLEADO)).thenReturn(Optional.of(employeeRole));
         when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
 
         userUseCase.saveEmployee(testEmployeeUser);
 
-        verify(rolePersistencePort).findByName(EMPLEADO_ROLE_NAME);
+        verify(rolePersistencePort).findByName(EMPLEADO);
         verify(passwordEncoderPort).encode("Password123*");
         verify(userPersistencePort).save(testEmployeeUser);
         assertEquals(employeeRole, testEmployeeUser.getRole());
@@ -146,9 +146,6 @@ class UserUseCaseTest {
     @Test
     @DisplayName("Debería lanzar UserNotAdultException si el usuario es menor de 18 años")
     void saveUser_ThrowsIfUserIsNotAdult() {
-        when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
-        when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
-        when(rolePersistencePort.findByName(PROPIETARIO_ROLE_NAME)).thenReturn(Optional.of(ownerRole));
 
         assertThrows(UserNotAdultException.class, () ->
                 userUseCase.saveOwner(testUserNotAdult)
@@ -162,7 +159,7 @@ class UserUseCaseTest {
     void saveUser_ThrowsRoleNotFoundException() {
         when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
         when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
-        when(rolePersistencePort.findByName(PROPIETARIO_ROLE_NAME)).thenReturn(Optional.empty());
+        when(rolePersistencePort.findByName(PROPIETARIO)).thenReturn(Optional.empty());
 
         assertThrows(RoleNotFoundException.class, () ->
                 userUseCase.saveOwner(testOwnerUser)
