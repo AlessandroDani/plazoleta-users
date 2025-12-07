@@ -50,6 +50,19 @@ public class UserRestController {
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
+    @Operation(summary = "Agregar un nuevo usuario cliente")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Usuario empleado creado", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+    })
+    @PostMapping("/cliente")
+    public ResponseEntity<Void> saveClient(@Valid @RequestBody UserRequestDto userRequestDto) {
+        userHandler.saveClient(userRequestDto);
+        return new ResponseEntity<>(HttpStatus.CREATED);
+    }
+
     @Operation(summary = "Buscar un usuario por id")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Usuario encontrado", content = @Content),
