@@ -36,6 +36,7 @@ public class WebSecurityConfig {
                 .and()
                 .authorizeRequests()
                 .antMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/usuario/cliente").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/usuario/{id}").hasRole(ADMINISTRADOR)
                 .antMatchers(HttpMethod.POST, "/api/usuario/propietario").hasRole(ADMINISTRADOR)
                 .antMatchers(HttpMethod.POST, "/api/usuario/empleado").hasRole(PROPIETARIO)
