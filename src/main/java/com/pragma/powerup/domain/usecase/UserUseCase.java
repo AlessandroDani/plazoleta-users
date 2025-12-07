@@ -25,12 +25,19 @@ public class UserUseCase implements IUserServicePort {
 
     @Override
     public void saveOwner(User user) {
+        validateAge(user.getBirthDate());
         saveUserWithRole(user, "PROPIETARIO");
     }
 
     @Override
     public void saveEmployee(User user) {
+        validateAge(user.getBirthDate());
         saveUserWithRole(user, "EMPLEADO");
+    }
+
+    @Override
+    public void saveClient(User user) {
+        saveUserWithRole(user, "CLIENTE");
     }
 
     @Override
@@ -39,7 +46,6 @@ public class UserUseCase implements IUserServicePort {
     }
 
     private void saveUserWithRole(User user, String targetRoleName) {
-        validateAge(user.getBirthDate());
         validateUserExist(user);
         Role targetRole = rolePersistencePort.findByName(targetRoleName)
                 .orElseThrow(RoleNotFoundException::new);

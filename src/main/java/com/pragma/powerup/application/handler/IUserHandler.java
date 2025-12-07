@@ -6,5 +6,6 @@ import com.pragma.powerup.application.dto.response.UserResponseDto;
 public interface IUserHandler {
     void saveOwner(UserRequestDto userRequestDto);
     void saveEmployee(UserRequestDto userRequestDto);
+    void saveClient(UserRequestDto userRequestDto);
     UserResponseDto getUserById(Long id);
 }

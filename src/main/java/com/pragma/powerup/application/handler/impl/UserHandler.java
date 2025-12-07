@@ -33,6 +33,12 @@ public class UserHandler implements IUserHandler {
     }
 
     @Override
+    public void saveClient(UserRequestDto userRequestDto) {
+        User user = userRequestMapper.toUser(userRequestDto);
+        userService.saveClient(user);
+    }
+
+    @Override
     public UserResponseDto getUserById(Long id) {
         User user = userService.getById(id);
         return userResponseMapper.toResponse(user);
