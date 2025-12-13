@@ -40,16 +40,20 @@ class UserUseCaseTest {
     private User testOwnerUser;
     private User testEmployeeUser;
     private User testUserNotAdult;
+    private User testClientUser;
     private Role ownerRole;
     private Role employeeRole;
+    private Role clientRole;
 
-    private static final String PROPIETARIO = "PROPIETARIO";
-    private static final String EMPLEADO = "EMPLEADO";
+    private static final String OWNER = "PROPIETARIO";
+    private static final String EMPLOYEE = "EMPLEADO";
+    private static final String CUSTOMER = "CLIENTE";
 
     @BeforeEach
     void setUp() {
-        ownerRole = new Role(2L, PROPIETARIO, "Dueño de un restaurante");
-        employeeRole = new Role(3L, EMPLEADO, "Empleado de un restaurante");
+        ownerRole = new Role(2L, OWNER, "Dueño de un restaurante");
+        employeeRole = new Role(3L, EMPLOYEE, "Empleado de un restaurante");
+        clientRole = new Role(4L, CUSTOMER, "Cliente de restaurante");
 
         testOwnerUser = User.builder()
                 .id(null)
@@ -83,6 +87,17 @@ class UserUseCaseTest {
                 .email("minor@pragma.com")
                 .email("employee@pragma.com")
                 .build();
+
+        testClientUser = User.builder()
+                .id(null)
+                .name("Carlos")
+                .lastName("Gomez")
+                .idCardNumber("11223344")
+                .phoneNumber("3105559876")
+                .birthDate(LocalDate.now().minusYears(15))
+                .email("client@pragma.com")
+                .password("ClientPass123*")
+                .build();
     }
 
     @Test
@@ -90,12 +105,12 @@ class UserUseCaseTest {
     void saveOwner_Success() {
         when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
         when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
-        when(rolePersistencePort.findByName(PROPIETARIO)).thenReturn(Optional.of(ownerRole));
+        when(rolePersistencePort.findByName(OWNER)).thenReturn(Optional.of(ownerRole));
         when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
 
         userUseCase.saveOwner(testOwnerUser);
 
-        verify(rolePersistencePort).findByName(PROPIETARIO);
+        verify(rolePersistencePort).findByName(OWNER);
         verify(passwordEncoderPort).encode("Password123*");
         verify(userPersistencePort).save(testOwnerUser);
         assertEquals(ownerRole, testOwnerUser.getRole());
@@ -106,12 +121,12 @@ class UserUseCaseTest {
     void saveEmployee_Success() {
         when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
         when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
-        when(rolePersistencePort.findByName(EMPLEADO)).thenReturn(Optional.of(employeeRole));
+        when(rolePersistencePort.findByName(EMPLOYEE)).thenReturn(Optional.of(employeeRole));
         when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
 
         userUseCase.saveEmployee(testEmployeeUser);
 
-        verify(rolePersistencePort).findByName(EMPLEADO);
+        verify(rolePersistencePort).findByName(EMPLOYEE);
         verify(passwordEncoderPort).encode("Password123*");
         verify(userPersistencePort).save(testEmployeeUser);
         assertEquals(employeeRole, testEmployeeUser.getRole());
@@ -157,10 +172,43 @@ class UserUseCaseTest {
     void saveUser_ThrowsRoleNotFoundException() {
         when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
         when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
-        when(rolePersistencePort.findByName(PROPIETARIO)).thenReturn(Optional.empty());
+        when(rolePersistencePort.findByName(OWNER)).thenReturn(Optional.empty());
 
         assertThrows(RoleNotFoundException.class, () ->
                 userUseCase.saveOwner(testOwnerUser)
+        );
+        verify(userPersistencePort, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Debería guardar un cliente exitosamente")
+    void saveClient_Success() {
+        when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
+        when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
+        when(rolePersistencePort.findByName(CUSTOMER)).thenReturn(Optional.of(clientRole));
+        when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
+
+        userUseCase.saveClient(testClientUser);
+
+        verify(rolePersistencePort).findByName(CUSTOMER);
+        verify(passwordEncoderPort).encode("ClientPass123*");
+        verify(userPersistencePort).save(testClientUser);
+        assertEquals(clientRole, testClientUser.getRole());
+
+
+        assertEquals(LocalDate.now().minusYears(15), testClientUser.getBirthDate());
+    }
+
+    @Test
+    @DisplayName("CLIENTE: Debería lanzar RoleNotFoundException si el rol CLIENTE no existe en BBDD")
+    void saveClient_ThrowsRoleNotFoundException() {
+
+        when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
+        when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
+        when(rolePersistencePort.findByName(CUSTOMER)).thenReturn(Optional.empty());
+
+        assertThrows(RoleNotFoundException.class, () ->
+                userUseCase.saveClient(testClientUser)
         );
         verify(userPersistencePort, never()).save(any(User.class));
     }
