@@ -76,6 +76,11 @@ public class UserRestController {
         return ResponseEntity.ok(userHandler.getUserById(id));
     }
 
+    @Operation(summary = "Validar rol del usuario")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Usuario contiene el rol", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Usuario no existe o no tiene el rol", content = @Content),
+    })
     @GetMapping("/check-role/{userId}/{roleName}")
     public ResponseEntity<Void> checkRole(@PathVariable Long userId, @PathVariable String roleName) {
         return userService.hasUserRole(userId, roleName) ?
