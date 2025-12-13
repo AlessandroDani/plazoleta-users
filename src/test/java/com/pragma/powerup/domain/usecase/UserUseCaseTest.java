@@ -1,8 +1,6 @@
 package com.pragma.powerup.domain.usecase;
 
-import com.pragma.powerup.domain.exception.RoleNotFoundException;
-import com.pragma.powerup.domain.exception.UserAlreadyExistException;
-import com.pragma.powerup.domain.exception.UserNotAdultException;
+import com.pragma.powerup.domain.exception.*;
 import com.pragma.powerup.domain.model.Role;
 import com.pragma.powerup.domain.model.User;
 import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
@@ -90,8 +88,8 @@ class UserUseCaseTest {
     @Test
     @DisplayName("Debería guardar un propietario exitosamente")
     void saveOwner_Success() {
-        when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
-        when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
+        when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
+        when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
         when(rolePersistencePort.findByName(PROPIETARIO)).thenReturn(Optional.of(ownerRole));
         when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
 
@@ -106,8 +104,8 @@ class UserUseCaseTest {
     @Test
     @DisplayName("Debería guardar un empleado exitosamente")
     void saveEmployee_Success() {
-        when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
-        when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
+        when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
+        when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
         when(rolePersistencePort.findByName(EMPLEADO)).thenReturn(Optional.of(employeeRole));
         when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
 
@@ -120,24 +118,24 @@ class UserUseCaseTest {
     }
 
     @Test
-    @DisplayName("Debería lanzar UserAlreadyExistException si el email ya está registrado")
+    @DisplayName("Debería lanzar EmailAlreadyInUseException si el email ya está registrado")
     void saveUser_ThrowsIfEmailExists() {
-        when(userPersistencePort.getByEmail(testOwnerUser.getEmail())).thenReturn(Optional.of(User.builder().build()));
+        when(userPersistencePort.existsByEmail(testOwnerUser.getEmail())).thenReturn(true);
 
-        assertThrows(UserAlreadyExistException.class, () ->
+        assertThrows(EmailAlreadyInUseException.class, () ->
                 userUseCase.saveOwner(testOwnerUser)
         );
-        verify(userPersistencePort, never()).getByIdCardNumber(anyString());
+        verify(userPersistencePort, never()).existsByIdCardNumber(anyString());
         verify(userPersistencePort, never()).save(any(User.class));
     }
 
     @Test
-    @DisplayName("Debería lanzar UserAlreadyExistException si el documento ya está registrado")
+    @DisplayName("Debería lanzar IdCardNumberAlreadyInUseException si el documento ya está registrado")
     void saveUser_ThrowsIfIdCardNumberExists() {
-        when(userPersistencePort.getByEmail(testOwnerUser.getEmail())).thenReturn(Optional.empty());
-        when(userPersistencePort.getByIdCardNumber(testOwnerUser.getIdCardNumber())).thenReturn(Optional.of(User.builder().build()));
+        when(userPersistencePort.existsByEmail(testOwnerUser.getEmail())).thenReturn(false);
+        when(userPersistencePort.existsByIdCardNumber(testOwnerUser.getIdCardNumber())).thenReturn(true);
 
-        assertThrows(UserAlreadyExistException.class, () ->
+        assertThrows(IdCardNumberAlreadyInUseException.class, () ->
                 userUseCase.saveOwner(testOwnerUser)
         );
         verify(userPersistencePort, never()).save(any(User.class));
@@ -157,8 +155,8 @@ class UserUseCaseTest {
     @Test
     @DisplayName("Debería lanzar RoleNotFoundException si el rol objetivo (PROPIETARIO) no existe en BBDD")
     void saveUser_ThrowsRoleNotFoundException() {
-        when(userPersistencePort.getByEmail(anyString())).thenReturn(Optional.empty());
-        when(userPersistencePort.getByIdCardNumber(anyString())).thenReturn(Optional.empty());
+        when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
+        when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
         when(rolePersistencePort.findByName(PROPIETARIO)).thenReturn(Optional.empty());
 
         assertThrows(RoleNotFoundException.class, () ->
