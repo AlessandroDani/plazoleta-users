@@ -66,10 +66,10 @@ public class UserUseCase implements IUserServicePort {
     }
 
     private void validateUserExist(User user) {
-        if (userPersistencePort.getByEmail(user.getEmail()).isPresent()) {
+        if (userPersistencePort.existsByEmail(user.getEmail())) {
             throw new UserAlreadyExistException("Ya existe un usuario con ese correo electronico");
         }
-        if (userPersistencePort.getByIdCardNumber(user.getIdCardNumber()).isPresent()) {
+        if (userPersistencePort.existsByIdCardNumber(user.getIdCardNumber())) {
             throw new UserAlreadyExistException("Ya existe un usuario con ese documento de identidad");
         }
     }
