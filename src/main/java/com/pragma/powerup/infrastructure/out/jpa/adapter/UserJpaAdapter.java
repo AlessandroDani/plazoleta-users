@@ -38,4 +38,9 @@ public class UserJpaAdapter implements IUserPersistencePort {
     public boolean existsByIdCardNumber(String idCardNumber) {
         return userRepository.existsByIdCardNumber(idCardNumber);
     }
+
+    @Override
+    public boolean existsByIdAndRoleName(Long userId, String roleName) {
+        return userRepository.existsByIdAndRoleName(userId, roleName);
+    }
 }
