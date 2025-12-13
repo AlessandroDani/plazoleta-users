@@ -71,12 +71,7 @@ public class UserRestController {
     })
     @GetMapping("/{id}")
     public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
-        UserResponseDto user = userHandler.getUserById(id);
-        if (user == null) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        return new ResponseEntity<>(user, HttpStatus.OK);
-
+        return ResponseEntity.ok(userHandler.getUserById(id));
     }
 
 }
