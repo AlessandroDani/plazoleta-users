@@ -7,8 +7,6 @@ import java.util.Optional;
 public interface IUserPersistencePort {
     void save(User user);
     Optional<User> getById(Long id);
-    Optional<User> getByEmail(String email);
-    Optional<User> getByIdCardNumber(String idCardNumber);
     boolean existsByEmail(String email);
     boolean existsByIdCardNumber(String idCardNumber);
 }
