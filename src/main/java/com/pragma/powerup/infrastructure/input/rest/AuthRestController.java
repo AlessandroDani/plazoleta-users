@@ -37,10 +37,7 @@ public class AuthRestController {
 
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
 
-        Long userId = userDetails.getId();
-        String roleName = userDetails.getRoleName();
-
-        String jwt = jwtUtil.create(loginDto.getEmail(), userId, roleName);
+        String jwt = jwtUtil.create(loginDto.getEmail(), userDetails.getId(), userDetails.getRoleName());
 
         return ResponseEntity.ok().header(HttpHeaders.AUTHORIZATION, jwt).build();
     }

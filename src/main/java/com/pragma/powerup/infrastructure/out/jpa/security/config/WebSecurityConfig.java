@@ -21,8 +21,8 @@ public class WebSecurityConfig {
     private final AuthExceptionEntryPoint authExceptionEntryPoint;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
-    private static final String ADMINISTRADOR = "ADMINISTRADOR";
-    private static final String PROPIETARIO = "PROPIETARIO";
+    private static final String ADMIN = "ADMINISTRADOR";
+    private static final String OWNER = "PROPIETARIO";
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -36,10 +36,11 @@ public class WebSecurityConfig {
                 .and()
                 .authorizeRequests()
                 .antMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
-                .antMatchers(HttpMethod.POST, "/api/usuario/cliente").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/usuario/{id}").hasRole(ADMINISTRADOR)
-                .antMatchers(HttpMethod.POST, "/api/usuario/propietario").hasRole(ADMINISTRADOR)
-                .antMatchers(HttpMethod.POST, "/api/usuario/empleado").hasRole(PROPIETARIO)
+                .antMatchers(HttpMethod.POST, "/api/usuarios/clientes").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/usuarios/{id}").hasRole(ADMIN)
+                .antMatchers(HttpMethod.GET, "/api/usuarios/check-role/{userId}/{roleName}").hasAnyRole(ADMIN,OWNER)
+                .antMatchers(HttpMethod.POST, "/api/usuarios/propietarios").hasRole(ADMIN)
+                .antMatchers(HttpMethod.POST, "/api/usuarios/empleados").hasRole(OWNER)
                 .antMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .anyRequest()
                 .authenticated()

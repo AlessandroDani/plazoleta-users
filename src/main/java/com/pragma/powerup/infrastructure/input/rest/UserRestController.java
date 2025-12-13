@@ -3,6 +3,7 @@ package com.pragma.powerup.infrastructure.input.rest;
 import com.pragma.powerup.application.dto.request.UserRequestDto;
 import com.pragma.powerup.application.dto.response.UserResponseDto;
 import com.pragma.powerup.application.handler.IUserHandler;
+import com.pragma.powerup.domain.api.IUserServicePort;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -15,10 +16,11 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 
 @RestController
-@RequestMapping("api/usuario")
+@RequestMapping("api/usuarios")
 @RequiredArgsConstructor
 public class UserRestController {
     private final IUserHandler userHandler;
+    private final IUserServicePort userService;
 
     @Operation(summary = "Agregar un nuevo usuario propietario")
     @ApiResponses(value = {
@@ -29,7 +31,7 @@ public class UserRestController {
             @ApiResponse(responseCode = "422", description = "Usuario es menor de edad", content = @Content),
             @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
     })
-    @PostMapping("/propietario")
+    @PostMapping("/propietarios")
     public ResponseEntity<Void> saveOwner(@Valid @RequestBody UserRequestDto userRequestDto) {
         userHandler.saveOwner(userRequestDto);
         return new ResponseEntity<>(HttpStatus.CREATED);
@@ -44,7 +46,7 @@ public class UserRestController {
             @ApiResponse(responseCode = "422", description = "Usuario es menor de edad", content = @Content),
             @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
     })
-    @PostMapping("/empleado")
+    @PostMapping("/empleados")
     public ResponseEntity<Void> saveEmployee(@Valid @RequestBody UserRequestDto userRequestDto) {
         userHandler.saveEmployee(userRequestDto);
         return new ResponseEntity<>(HttpStatus.CREATED);
@@ -57,7 +59,7 @@ public class UserRestController {
             @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content),
             @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
     })
-    @PostMapping("/cliente")
+    @PostMapping("/clientes")
     public ResponseEntity<Void> saveClient(@Valid @RequestBody UserRequestDto userRequestDto) {
         userHandler.saveClient(userRequestDto);
         return new ResponseEntity<>(HttpStatus.CREATED);
@@ -71,12 +73,19 @@ public class UserRestController {
     })
     @GetMapping("/{id}")
     public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
-        UserResponseDto user = userHandler.getUserById(id);
-        if (user == null) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        return new ResponseEntity<>(user, HttpStatus.OK);
+        return ResponseEntity.ok(userHandler.getUserById(id));
+    }
 
+    @Operation(summary = "Validar rol del usuario")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Usuario contiene el rol", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Usuario no existe o no tiene el rol", content = @Content),
+    })
+    @GetMapping("/check-role/{userId}/{roleName}")
+    public ResponseEntity<Void> checkRole(@PathVariable Long userId, @PathVariable String roleName) {
+        return userService.hasUserRole(userId, roleName) ?
+                ResponseEntity.ok().build() :
+                ResponseEntity.notFound().build();
     }
 
 }

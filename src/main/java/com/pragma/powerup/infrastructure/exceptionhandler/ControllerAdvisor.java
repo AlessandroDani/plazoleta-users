@@ -1,9 +1,6 @@
 package com.pragma.powerup.infrastructure.exceptionhandler;
 
-import com.pragma.powerup.domain.exception.RoleNotFoundException;
-import com.pragma.powerup.domain.exception.UserAlreadyExistException;
-import com.pragma.powerup.domain.exception.UserNotAdultException;
-import com.pragma.powerup.domain.exception.UserNotFoundException;
+import com.pragma.powerup.domain.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -21,28 +18,24 @@ public class ControllerAdvisor {
 
     private static final String MESSAGE = "message";
 
-    @ExceptionHandler(UserAlreadyExistException.class)
-    public ResponseEntity<Map<String, String>> handleUserAlreadyExistException(UserAlreadyExistException userAlreadyExistException) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Collections.singletonMap(MESSAGE, userAlreadyExistException.getMessage()));
-    }
-
     @ExceptionHandler(UserNotAdultException.class)
-    public ResponseEntity<Map<String, String>> handleUserNotAdultException(UserNotAdultException userNotAdultException) {
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
-                .body(Collections.singletonMap(MESSAGE, userNotAdultException.getMessage()));
-    }
-
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleUserNotFoundException(UserNotFoundException userNotFoundException) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Collections.singletonMap(MESSAGE, userNotFoundException.getMessage()));
+    public ResponseEntity<Map<String, String>> handleUserNotAdultException(UserNotAdultException ignoredUserNotAdultException) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(Collections.singletonMap(MESSAGE, ExceptionResponse.USER_NOT_ADULT.getMessage()));
     }
 
     @ExceptionHandler(RoleNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleRoleNotFoundException(RoleNotFoundException roleNotFoundException) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Collections.singletonMap(MESSAGE, roleNotFoundException.getMessage()));
+    public ResponseEntity<Map<String, String>> handleRoleNotFoundException(RoleNotFoundException ignoredRoleNotFoundException) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonMap(MESSAGE, ExceptionResponse.ROLE_NOT_FOUND.getMessage()));
+    }
+
+    @ExceptionHandler(EmailAlreadyInUseException.class)
+    public ResponseEntity<Map<String, String>> handleEmailAlreadyInUseException(EmailAlreadyInUseException ignoredEmailAlreadyInUseException) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(MESSAGE, ExceptionResponse.EMAIL_ALREADY_USED.getMessage() ));
+    }
+
+    @ExceptionHandler(IdCardNumberAlreadyInUseException.class)
+    public ResponseEntity<Map<String, String>> handleIdCardNumberAlreadyInUseException (IdCardNumberAlreadyInUseException ignoredIdCardNumberAlreadyInUseException) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(MESSAGE, ExceptionResponse.ID_CARD_NUMBER_ALREADY_USED.getMessage() ));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

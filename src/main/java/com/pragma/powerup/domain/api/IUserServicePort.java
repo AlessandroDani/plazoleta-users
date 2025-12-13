@@ -7,4 +7,5 @@ public interface IUserServicePort {
     void saveEmployee(User user);
     void saveClient(User user);
     User getById(Long id);
+    boolean hasUserRole(Long userId, String roleName);
 }

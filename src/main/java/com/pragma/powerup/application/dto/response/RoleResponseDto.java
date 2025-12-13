@@ -8,8 +8,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class RoleResponseDto {
-    private Long id;
-
     @Schema(description = "Nombre del rol del usuario", example = "PROPIETARIO")
     @JsonProperty("nombre")
     private String name;

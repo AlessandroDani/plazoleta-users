@@ -42,7 +42,13 @@ public class UserUseCase implements IUserServicePort {
 
     @Override
     public User getById(Long id) {
-        return userPersistencePort.getById(id).orElseThrow(UserNotFoundException::new);
+        return userPersistencePort.getById(id)
+                .orElseThrow(UserNotFoundException::new);
+    }
+
+    @Override
+    public boolean hasUserRole(Long userId, String roleName) {
+        return userPersistencePort.existsByIdAndRoleName(userId, roleName);
     }
 
     private void saveUserWithRole(User user, String targetRoleName) {
@@ -66,11 +72,11 @@ public class UserUseCase implements IUserServicePort {
     }
 
     private void validateUserExist(User user) {
-        if (userPersistencePort.getByEmail(user.getEmail()).isPresent()) {
-            throw new UserAlreadyExistException("Ya existe un usuario con ese correo electronico");
+        if (userPersistencePort.existsByEmail(user.getEmail())) {
+            throw new EmailAlreadyInUseException();
         }
-        if (userPersistencePort.getByIdCardNumber(user.getIdCardNumber()).isPresent()) {
-            throw new UserAlreadyExistException("Ya existe un usuario con ese documento de identidad");
+        if (userPersistencePort.existsByIdCardNumber(user.getIdCardNumber())) {
+            throw new IdCardNumberAlreadyInUseException();
         }
     }
 }

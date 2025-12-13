@@ -30,14 +30,17 @@ public class UserJpaAdapter implements IUserPersistencePort {
     }
 
     @Override
-    public Optional<User> getByEmail(String email) {
-        Optional<UserEntity> userEntity = userRepository.findByEmail(email);
-        return userEntity.map(userEntityMapper::toUser);
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
     }
 
     @Override
-    public Optional<User> getByIdCardNumber(String idCardNumber) {
-        Optional<UserEntity> userEntity = userRepository.findByIdCardNumber(idCardNumber);
-        return userEntity.map(userEntityMapper::toUser);
+    public boolean existsByIdCardNumber(String idCardNumber) {
+        return userRepository.existsByIdCardNumber(idCardNumber);
+    }
+
+    @Override
+    public boolean existsByIdAndRoleName(Long userId, String roleName) {
+        return userRepository.existsByIdAndRoleName(userId, roleName);
     }
 }
