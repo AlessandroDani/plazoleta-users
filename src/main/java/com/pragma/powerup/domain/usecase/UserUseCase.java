@@ -48,7 +48,9 @@ public class UserUseCase implements IUserServicePort {
 
     @Override
     public boolean hasUserRole(Long userId, String roleName) {
-        return userPersistencePort.existsByIdAndRoleName(userId, roleName);
+        User user = userPersistencePort.getById(userId)
+                .orElseThrow(UserNotFoundException::new);
+        return user.getRole().getName().equals(roleName);
     }
 
     private void saveUserWithRole(User user, String targetRoleName) {
