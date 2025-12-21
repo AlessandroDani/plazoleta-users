@@ -3,6 +3,7 @@ package com.pragma.powerup.domain.usecase;
 import com.pragma.powerup.domain.api.IUserServicePort;
 import com.pragma.powerup.domain.exception.*;
 import com.pragma.powerup.domain.model.Role;
+import com.pragma.powerup.domain.model.RoleEnum;
 import com.pragma.powerup.domain.model.User;
 import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
 import com.pragma.powerup.domain.spi.IRolePersistencePort;
@@ -26,18 +27,18 @@ public class UserUseCase implements IUserServicePort {
     @Override
     public void saveOwner(User user) {
         validateAge(user.getBirthDate());
-        saveUserWithRole(user, "PROPIETARIO");
+        saveUserWithRole(user, RoleEnum.OWNER.getDbName());
     }
 
     @Override
     public void saveEmployee(User user) {
         validateAge(user.getBirthDate());
-        saveUserWithRole(user, "EMPLEADO");
+        saveUserWithRole(user, RoleEnum.EMPLOYEE.getDbName());
     }
 
     @Override
     public void saveClient(User user) {
-        saveUserWithRole(user, "CLIENTE");
+        saveUserWithRole(user, RoleEnum.CLIENT.getDbName());
     }
 
     @Override
@@ -48,7 +49,9 @@ public class UserUseCase implements IUserServicePort {
 
     @Override
     public boolean hasUserRole(Long userId, String roleName) {
-        return userPersistencePort.existsByIdAndRoleName(userId, roleName);
+        User user = userPersistencePort.getById(userId)
+                .orElseThrow(UserNotFoundException::new);
+        return user.getRole().getName().equals(roleName);
     }
 
     private void saveUserWithRole(User user, String targetRoleName) {

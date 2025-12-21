@@ -1,5 +1,6 @@
 package com.pragma.powerup.infrastructure.out.jpa.security.config;
 
+import com.pragma.powerup.domain.model.RoleEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,8 +22,9 @@ public class WebSecurityConfig {
     private final AuthExceptionEntryPoint authExceptionEntryPoint;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
-    private static final String ADMIN = "ADMINISTRADOR";
-    private static final String OWNER = "PROPIETARIO";
+    private static final String ADMIN = RoleEnum.ADMIN.getDbName();
+    private static final String OWNER = RoleEnum.OWNER.getDbName();
+    private static final String EMPLOYEE = RoleEnum.EMPLOYEE.getDbName();
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -37,7 +39,7 @@ public class WebSecurityConfig {
                 .authorizeRequests()
                 .antMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/usuarios/clientes").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/usuarios/{id}").hasRole(ADMIN)
+                .antMatchers(HttpMethod.GET, "/api/usuarios/{id}").hasAnyRole(ADMIN, OWNER, EMPLOYEE)
                 .antMatchers(HttpMethod.GET, "/api/usuarios/check-role/{userId}/{roleName}").hasAnyRole(ADMIN,OWNER)
                 .antMatchers(HttpMethod.POST, "/api/usuarios/propietarios").hasRole(ADMIN)
                 .antMatchers(HttpMethod.POST, "/api/usuarios/empleados").hasRole(OWNER)

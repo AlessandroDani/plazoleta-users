@@ -13,9 +13,12 @@ import java.util.concurrent.TimeUnit;
 public class JwtUtil {
 
     private final Algorithm algorithm;
+    private final long expirationMillis;
 
-    public JwtUtil(@Value("${jwt.secret}") String jwtSecret) {
+    public JwtUtil(@Value("${jwt.secret}") String jwtSecret,
+                   @Value("${jwt.expiration-days:15}") int  expirationDays) {
         this.algorithm = Algorithm.HMAC256(jwtSecret);
+        this.expirationMillis = TimeUnit.DAYS.toMillis(expirationDays);
     }
 
 
@@ -26,7 +29,7 @@ public class JwtUtil {
                 .withSubject(username)
                 .withIssuer("pragma")
                 .withIssuedAt(new Date())
-                .withExpiresAt(new Date(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(15)))
+                .withExpiresAt(new Date(System.currentTimeMillis() + expirationMillis))
                 .sign(algorithm);
     }
 

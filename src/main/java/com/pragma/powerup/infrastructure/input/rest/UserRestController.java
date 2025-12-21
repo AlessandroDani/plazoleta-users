@@ -4,10 +4,14 @@ import com.pragma.powerup.application.dto.request.UserRequestDto;
 import com.pragma.powerup.application.dto.response.UserResponseDto;
 import com.pragma.powerup.application.handler.IUserHandler;
 import com.pragma.powerup.domain.api.IUserServicePort;
+import com.pragma.powerup.infrastructure.exceptionhandler.ErrorResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,18 +22,20 @@ import javax.validation.Valid;
 @RestController
 @RequestMapping("api/usuarios")
 @RequiredArgsConstructor
+@Tag(name = "User Controller", description = "Endpoints para la gestión de usuarios (Administradores, Propietarios, Empleados y Clientes)")
 public class UserRestController {
     private final IUserHandler userHandler;
     private final IUserServicePort userService;
 
-    @Operation(summary = "Agregar un nuevo usuario propietario")
+    @Operation(summary = "Agregar un nuevo usuario propietario",
+            description = "Permite a un Administrador crear un usuario con el rol de Propietario.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Usuario propietario creado", content = @Content),
-            @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content),
-            @ApiResponse(responseCode = "403", description = "Acceso Denegado: Su rol no está autorizado para crear este tipo de usuario", content = @Content),
-            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content),
-            @ApiResponse(responseCode = "422", description = "Usuario es menor de edad", content = @Content),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+            @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "403", description = "Acceso Denegado: Su rol no está autorizado para crear este tipo de usuario", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "422", description = "Usuario es menor de edad", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })
     @PostMapping("/propietarios")
     public ResponseEntity<Void> saveOwner(@Valid @RequestBody UserRequestDto userRequestDto) {
@@ -37,14 +43,15 @@ public class UserRestController {
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
-    @Operation(summary = "Agregar un nuevo usuario empleado")
+    @Operation(summary = "Agregar un nuevo usuario empleado",
+            description = "Permite a un Propietario crear empleados para sus restaurantes.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Usuario empleado creado", content = @Content),
-            @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content),
-            @ApiResponse(responseCode = "403", description = "Acceso Denegado: Su rol no está autorizado para crear este tipo de usuario", content = @Content),
-            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content),
-            @ApiResponse(responseCode = "422", description = "Usuario es menor de edad", content = @Content),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+            @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "403", description = "Acceso Denegado: Su rol no está autorizado para crear este tipo de usuario", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "422", description = "Usuario es menor de edad", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })
     @PostMapping("/empleados")
     public ResponseEntity<Void> saveEmployee(@Valid @RequestBody UserRequestDto userRequestDto) {
@@ -52,12 +59,13 @@ public class UserRestController {
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
-    @Operation(summary = "Agregar un nuevo usuario cliente")
+    @Operation(summary = "Agregar un nuevo usuario cliente",
+            description = "Endpoint público para que cualquier persona pueda registrarse como cliente.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Usuario empleado creado", content = @Content),
-            @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content),
-            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+            @ApiResponse(responseCode = "201", description = "Usuario cliente creado", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })
     @PostMapping("/clientes")
     public ResponseEntity<Void> saveClient(@Valid @RequestBody UserRequestDto userRequestDto) {
@@ -65,27 +73,30 @@ public class UserRestController {
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
-    @Operation(summary = "Buscar un usuario por id")
+    @Operation(summary = "Buscar un usuario por id",
+            description = "Retorna la información básica del usuario. Accesible por ADMIN, OWNER y EMPLOYEE.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Usuario encontrado", content = @Content),
-            @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content)
+            @ApiResponse(responseCode = "200", description = "Usuario encontrado", content = @Content(schema = @Schema(implementation = UserResponseDto.class))),
+            @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
+    public ResponseEntity<UserResponseDto> getUserById(
+            @Parameter(description = "ID del usuario a buscar", example = "1")
+            @PathVariable Long id) {
         return ResponseEntity.ok(userHandler.getUserById(id));
     }
 
-    @Operation(summary = "Validar rol del usuario")
+    @Operation(summary = "Validar rol del usuario",
+            description = "Verifica si un usuario específico posee un rol determinado. Útil para comunicación entre microservicios.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Usuario contiene el rol", content = @Content),
-            @ApiResponse(responseCode = "404", description = "Usuario no existe o no tiene el rol", content = @Content),
+            @ApiResponse(responseCode = "200", description = "Verificación completada (true/false)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Usuario no encontrado", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
     })
     @GetMapping("/check-role/{userId}/{roleName}")
-    public ResponseEntity<Void> checkRole(@PathVariable Long userId, @PathVariable String roleName) {
-        return userService.hasUserRole(userId, roleName) ?
-                ResponseEntity.ok().build() :
-                ResponseEntity.notFound().build();
+    public ResponseEntity<Boolean> checkRole(
+            @Parameter(description = "ID del usuario", example = "5") @PathVariable Long userId,
+            @Parameter(description = "Nombre del rol (ej: ADMIN, OWNER)", example = "OWNER") @PathVariable String roleName) {
+        return ResponseEntity.ok(userService.hasUserRole(userId, roleName));
     }
-
 }
