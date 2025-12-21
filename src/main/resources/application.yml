@@ -17,7 +17,8 @@ spring:
       mode: never
 
 jwt:
-  secret: dev-secret
+  secret: ${JWT_SECRET:dev-secret}
+  expiration-days: 15
 
 
 appTitle: "Microservicio de Gestión de Usuarios, Arquitectura Hexagonal"
