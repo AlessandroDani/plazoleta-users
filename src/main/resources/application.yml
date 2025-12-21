@@ -3,9 +3,9 @@ server:
 
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/powerup
-    username: root
-    password:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:powerup}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
 
   jpa:
     hibernate:
