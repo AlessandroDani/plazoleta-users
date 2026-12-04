@@ -24,7 +24,6 @@ public class WebSecurityConfig {
 
     private static final String ADMIN = RoleEnum.ADMIN.getDbName();
     private static final String OWNER = RoleEnum.OWNER.getDbName();
-    private static final String EMPLOYEE = RoleEnum.EMPLOYEE.getDbName();
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -39,7 +38,7 @@ public class WebSecurityConfig {
                 .authorizeRequests()
                 .antMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/usuarios/clientes").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/usuarios/{id}").hasAnyRole(ADMIN, OWNER, EMPLOYEE)
+                .antMatchers(HttpMethod.GET, "/api/usuarios/{id}").access("@userAccessPolicy.canReadUser(authentication, #id)")
                 .antMatchers(HttpMethod.GET, "/api/usuarios/check-role/{userId}/{roleName}").hasAnyRole(ADMIN,OWNER)
                 .antMatchers(HttpMethod.POST, "/api/usuarios/propietarios").hasRole(ADMIN)
                 .antMatchers(HttpMethod.POST, "/api/usuarios/empleados").hasRole(OWNER)
