@@ -74,9 +74,10 @@ public class UserRestController {
     }
 
     @Operation(summary = "Buscar un usuario por id",
-            description = "Retorna la información básica del usuario. Accesible por ADMIN, OWNER y EMPLOYEE.")
+            description = "Retorna la información básica del usuario. ADMINISTRADOR y EMPLEADO pueden consultar cualquier usuario; PROPIETARIO y CLIENTE solo su propio id (ADR 0015).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Usuario encontrado", content = @Content(schema = @Schema(implementation = UserResponseDto.class))),
+            @ApiResponse(responseCode = "403", description = "Acceso Denegado: Su rol solo permite consultar su propio usuario", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })
