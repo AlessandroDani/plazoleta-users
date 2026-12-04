@@ -2,7 +2,7 @@
 
 **Título:** Acceso Multirrol al Endpoint de Consulta de Usuarios por ID  
 **Versión:** MADR v2.1  
-**Estado:** Aprobado  
+**Estado:** Reemplazado por ADR 0015  
 **Fecha:** 2025-12-21
 
 ---
@@ -39,7 +39,7 @@ Configuración implementada:
 
 ## 4. Estado
 
-✅ **Aprobado e Implementado.**
+⚠️ **Reemplazado por la ADR 0015** (`0015-self-access-getUserById.md`), que permite al cliente consultar su propio usuario y retira al propietario el acceso a otros usuarios.
 
 ---
 
