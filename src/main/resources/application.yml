@@ -17,7 +17,7 @@ spring:
       mode: never
 
 jwt:
-  secret: ${JWT_SECRET:dev-secret}
+  secret: ${JWT_SECRET}
   expiration-days: 15
 
 
