@@ -8,4 +8,5 @@ public interface IUserHandler {
     void saveEmployee(UserRequestDto userRequestDto);
     void saveClient(UserRequestDto userRequestDto);
     UserResponseDto getUserById(Long id);
+    boolean hasUserRole(Long userId, String roleName);
 }

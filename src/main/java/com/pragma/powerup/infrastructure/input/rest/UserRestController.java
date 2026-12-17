@@ -3,7 +3,6 @@ package com.pragma.powerup.infrastructure.input.rest;
 import com.pragma.powerup.application.dto.request.UserRequestDto;
 import com.pragma.powerup.application.dto.response.UserResponseDto;
 import com.pragma.powerup.application.handler.IUserHandler;
-import com.pragma.powerup.domain.api.IUserServicePort;
 import com.pragma.powerup.infrastructure.exceptionhandler.ErrorResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,7 +24,6 @@ import javax.validation.Valid;
 @Tag(name = "User Controller", description = "Endpoints para la gestión de usuarios (Administradores, Propietarios, Empleados y Clientes)")
 public class UserRestController {
     private final IUserHandler userHandler;
-    private final IUserServicePort userService;
 
     @Operation(summary = "Agregar un nuevo usuario propietario",
             description = "Permite a un Administrador crear un usuario con el rol de Propietario.")
@@ -98,6 +96,6 @@ public class UserRestController {
     public ResponseEntity<Boolean> checkRole(
             @Parameter(description = "ID del usuario", example = "5") @PathVariable Long userId,
             @Parameter(description = "Nombre del rol (ej: ADMIN, OWNER)", example = "OWNER") @PathVariable String roleName) {
-        return ResponseEntity.ok(userService.hasUserRole(userId, roleName));
+        return ResponseEntity.ok(userHandler.hasUserRole(userId, roleName));
     }
 }
