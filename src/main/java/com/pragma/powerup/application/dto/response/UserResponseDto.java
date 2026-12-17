@@ -11,6 +11,10 @@ import java.time.LocalDate;
 @Setter
 public class UserResponseDto {
 
+    @Schema(description = "Id del usuario", example = "15")
+    @JsonProperty("id")
+    private Long id;
+
     @Schema(description = "Nombre del usuario", example = "Alex")
     @JsonProperty("nombre")
     private String name;
