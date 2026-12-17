@@ -1,6 +1,7 @@
 package com.pragma.powerup.infrastructure.exceptionhandler;
 
 import com.pragma.powerup.domain.exception.*;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -41,6 +42,11 @@ public class ControllerAdvisor {
     @ExceptionHandler(IdCardNumberAlreadyInUseException.class)
     public ResponseEntity<Map<String, String>> handleIdCardNumberAlreadyInUseException (IdCardNumberAlreadyInUseException ignoredIdCardNumberAlreadyInUseException) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(MESSAGE, ExceptionResponse.ID_CARD_NUMBER_ALREADY_USED.getMessage() ));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, String>> handleConstraintViolationException(ConstraintViolationException ignoredConstraintViolationException) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Collections.singletonMap(MESSAGE, ExceptionResponse.USER_ALREADY_EXISTS.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -26,7 +26,7 @@ public class UserEntity {
     @Column(name = "apellido")
     private String lastName;
 
-    @Column(name = "numero_documento")
+    @Column(name = "numero_documento", unique = true)
     private String idCardNumber;
 
     @Column(name = "celular")
@@ -35,7 +35,7 @@ public class UserEntity {
     @Column(name = "fecha_nacimiento")
     private LocalDate birthDate;
 
-    @Column(name = "correo")
+    @Column(name = "correo", unique = true)
     private String email;
 
     @Column(name = "clave")
