@@ -1,4 +1,4 @@
-package com.pragma.powerup.infrastructure.out.jpa.adapter;
+package com.pragma.powerup.infrastructure.out.jpa.security.adapter;
 
 import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
 import lombok.RequiredArgsConstructor;
