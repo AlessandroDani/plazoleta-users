@@ -2,7 +2,6 @@ package com.pragma.powerup.infrastructure.input.rest;
 
 import com.pragma.powerup.application.dto.response.UserResponseDto;
 import com.pragma.powerup.application.handler.IUserHandler;
-import com.pragma.powerup.domain.api.IUserServicePort;
 import com.pragma.powerup.domain.model.RoleEnum;
 import com.pragma.powerup.infrastructure.out.jpa.security.config.AuthExceptionEntryPoint;
 import com.pragma.powerup.infrastructure.out.jpa.security.config.CustomAccessDeniedHandler;
@@ -48,9 +47,6 @@ class UserRestControllerSecurityTest {
 
     @MockBean
     private IUserHandler userHandler;
-
-    @MockBean
-    private IUserServicePort userServicePort;
 
     @MockBean
     private JwtUtil jwtUtil;

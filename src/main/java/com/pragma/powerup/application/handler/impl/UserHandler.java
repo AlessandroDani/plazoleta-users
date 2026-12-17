@@ -43,4 +43,9 @@ public class UserHandler implements IUserHandler {
         User user = userService.getById(id);
         return userResponseMapper.toResponse(user);
     }
+
+    @Override
+    public boolean hasUserRole(Long userId, String roleName) {
+        return userService.hasUserRole(userId, roleName);
+    }
 }
