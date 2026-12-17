@@ -26,9 +26,9 @@ public class UserRestController {
     private final IUserHandler userHandler;
 
     @Operation(summary = "Agregar un nuevo usuario propietario",
-            description = "Permite a un Administrador crear un usuario con el rol de Propietario.")
+            description = "Permite a un Administrador crear un usuario con el rol de Propietario. Devuelve el usuario creado; su id es necesario para crear un restaurante en el microservicio de Plazoleta.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Usuario propietario creado", content = @Content),
+            @ApiResponse(responseCode = "201", description = "Usuario propietario creado", content = @Content(schema = @Schema(implementation = UserResponseDto.class))),
             @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "403", description = "Acceso Denegado: Su rol no está autorizado para crear este tipo de usuario", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
@@ -36,15 +36,14 @@ public class UserRestController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })
     @PostMapping("/propietarios")
-    public ResponseEntity<Void> saveOwner(@Valid @RequestBody UserRequestDto userRequestDto) {
-        userHandler.saveOwner(userRequestDto);
-        return new ResponseEntity<>(HttpStatus.CREATED);
+    public ResponseEntity<UserResponseDto> saveOwner(@Valid @RequestBody UserRequestDto userRequestDto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userHandler.saveOwner(userRequestDto));
     }
 
     @Operation(summary = "Agregar un nuevo usuario empleado",
-            description = "Permite a un Propietario crear empleados para sus restaurantes.")
+            description = "Permite a un Propietario crear empleados para sus restaurantes. Devuelve el usuario creado; su id es necesario para asociarlo a un restaurante en el microservicio de Plazoleta.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Usuario empleado creado", content = @Content),
+            @ApiResponse(responseCode = "201", description = "Usuario empleado creado", content = @Content(schema = @Schema(implementation = UserResponseDto.class))),
             @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "403", description = "Acceso Denegado: Su rol no está autorizado para crear este tipo de usuario", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
@@ -52,23 +51,21 @@ public class UserRestController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })
     @PostMapping("/empleados")
-    public ResponseEntity<Void> saveEmployee(@Valid @RequestBody UserRequestDto userRequestDto) {
-        userHandler.saveEmployee(userRequestDto);
-        return new ResponseEntity<>(HttpStatus.CREATED);
+    public ResponseEntity<UserResponseDto> saveEmployee(@Valid @RequestBody UserRequestDto userRequestDto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userHandler.saveEmployee(userRequestDto));
     }
 
     @Operation(summary = "Agregar un nuevo usuario cliente",
-            description = "Endpoint público para que cualquier persona pueda registrarse como cliente.")
+            description = "Endpoint público para que cualquier persona pueda registrarse como cliente. Devuelve el usuario creado.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Usuario cliente creado", content = @Content),
+            @ApiResponse(responseCode = "201", description = "Usuario cliente creado", content = @Content(schema = @Schema(implementation = UserResponseDto.class))),
             @ApiResponse(responseCode = "400", description = "Bad Request: Datos de entrada inválidos", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "409", description = "Usuario ya existe (Email o Documento de Identidad)", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })
     @PostMapping("/clientes")
-    public ResponseEntity<Void> saveClient(@Valid @RequestBody UserRequestDto userRequestDto) {
-        userHandler.saveClient(userRequestDto);
-        return new ResponseEntity<>(HttpStatus.CREATED);
+    public ResponseEntity<UserResponseDto> saveClient(@Valid @RequestBody UserRequestDto userRequestDto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userHandler.saveClient(userRequestDto));
     }
 
     @Operation(summary = "Buscar un usuario por id",

@@ -25,20 +25,20 @@ public class UserUseCase implements IUserServicePort {
     }
 
     @Override
-    public void saveOwner(User user) {
+    public User saveOwner(User user) {
         validateAge(user.getBirthDate());
-        saveUserWithRole(user, RoleEnum.OWNER.getDbName());
+        return saveUserWithRole(user, RoleEnum.OWNER.getDbName());
     }
 
     @Override
-    public void saveEmployee(User user) {
+    public User saveEmployee(User user) {
         validateAge(user.getBirthDate());
-        saveUserWithRole(user, RoleEnum.EMPLOYEE.getDbName());
+        return saveUserWithRole(user, RoleEnum.EMPLOYEE.getDbName());
     }
 
     @Override
-    public void saveClient(User user) {
-        saveUserWithRole(user, RoleEnum.CLIENT.getDbName());
+    public User saveClient(User user) {
+        return saveUserWithRole(user, RoleEnum.CLIENT.getDbName());
     }
 
     @Override
@@ -54,7 +54,7 @@ public class UserUseCase implements IUserServicePort {
         return user.getRole().getName().equals(roleName);
     }
 
-    private void saveUserWithRole(User user, String targetRoleName) {
+    private User saveUserWithRole(User user, String targetRoleName) {
         validateUserExist(user);
         Role targetRole = rolePersistencePort.findByName(targetRoleName)
                 .orElseThrow(RoleNotFoundException::new);
@@ -63,7 +63,7 @@ public class UserUseCase implements IUserServicePort {
         String passwordEncrypt = passwordEncoderPort.encode(user.getPassword());
         user.setPassword(passwordEncrypt);
 
-        userPersistencePort.save(user);
+        return userPersistencePort.save(user);
     }
 
     private void validateAge(LocalDate date) {

@@ -101,15 +101,19 @@ class UserUseCaseTest {
     }
 
     @Test
-    @DisplayName("Debería guardar un propietario exitosamente")
+    @DisplayName("Debería guardar un propietario exitosamente y devolverlo con su id")
     void saveOwner_Success() {
         when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
         when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
         when(rolePersistencePort.findByName(OWNER)).thenReturn(Optional.of(ownerRole));
         when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
 
-        userUseCase.saveOwner(testOwnerUser);
+        User savedOwner = User.builder().id(14L).build();
+        when(userPersistencePort.save(testOwnerUser)).thenReturn(savedOwner);
 
+        User result = userUseCase.saveOwner(testOwnerUser);
+
+        assertEquals(14L, result.getId());
         verify(rolePersistencePort).findByName(OWNER);
         verify(passwordEncoderPort).encode("Password123*");
         verify(userPersistencePort).save(testOwnerUser);
@@ -117,15 +121,19 @@ class UserUseCaseTest {
     }
 
     @Test
-    @DisplayName("Debería guardar un empleado exitosamente")
+    @DisplayName("Debería guardar un empleado exitosamente y devolverlo con su id")
     void saveEmployee_Success() {
         when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
         when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
         when(rolePersistencePort.findByName(EMPLOYEE)).thenReturn(Optional.of(employeeRole));
         when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
 
-        userUseCase.saveEmployee(testEmployeeUser);
+        User savedEmployee = User.builder().id(15L).build();
+        when(userPersistencePort.save(testEmployeeUser)).thenReturn(savedEmployee);
 
+        User result = userUseCase.saveEmployee(testEmployeeUser);
+
+        assertEquals(15L, result.getId());
         verify(rolePersistencePort).findByName(EMPLOYEE);
         verify(passwordEncoderPort).encode("Password123*");
         verify(userPersistencePort).save(testEmployeeUser);
@@ -181,15 +189,19 @@ class UserUseCaseTest {
     }
 
     @Test
-    @DisplayName("Debería guardar un cliente exitosamente")
+    @DisplayName("Debería guardar un cliente exitosamente y devolverlo con su id")
     void saveClient_Success() {
         when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
         when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
         when(rolePersistencePort.findByName(CUSTOMER)).thenReturn(Optional.of(clientRole));
         when(passwordEncoderPort.encode(anyString())).thenReturn("hashedPassword");
 
-        userUseCase.saveClient(testClientUser);
+        User savedClient = User.builder().id(16L).build();
+        when(userPersistencePort.save(testClientUser)).thenReturn(savedClient);
 
+        User result = userUseCase.saveClient(testClientUser);
+
+        assertEquals(16L, result.getId());
         verify(rolePersistencePort).findByName(CUSTOMER);
         verify(passwordEncoderPort).encode("ClientPass123*");
         verify(userPersistencePort).save(testClientUser);
