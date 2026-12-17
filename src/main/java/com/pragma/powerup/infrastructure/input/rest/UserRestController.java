@@ -95,7 +95,7 @@ public class UserRestController {
     @GetMapping("/check-role/{userId}/{roleName}")
     public ResponseEntity<Boolean> checkRole(
             @Parameter(description = "ID del usuario", example = "5") @PathVariable Long userId,
-            @Parameter(description = "Nombre del rol (ej: ADMIN, OWNER)", example = "OWNER") @PathVariable String roleName) {
+            @Parameter(description = "Nombre del rol como está en la base de datos: ADMINISTRADOR, PROPIETARIO, EMPLEADO o CLIENTE", example = "PROPIETARIO") @PathVariable String roleName) {
         return ResponseEntity.ok(userHandler.hasUserRole(userId, roleName));
     }
 }
