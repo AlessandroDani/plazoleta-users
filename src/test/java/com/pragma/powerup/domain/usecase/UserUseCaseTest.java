@@ -1,6 +1,9 @@
 package com.pragma.powerup.domain.usecase;
 
-import com.pragma.powerup.domain.exception.*;
+import com.pragma.powerup.domain.exception.BusinessRuleException;
+import com.pragma.powerup.domain.exception.ConflictException;
+import com.pragma.powerup.domain.exception.ErrorMessage;
+import com.pragma.powerup.domain.exception.NotFoundException;
 import com.pragma.powerup.domain.model.Role;
 import com.pragma.powerup.domain.model.User;
 import com.pragma.powerup.domain.spi.IPasswordEncoderPort;
@@ -141,48 +144,52 @@ class UserUseCaseTest {
     }
 
     @Test
-    @DisplayName("Debería lanzar EmailAlreadyInUseException si el email ya está registrado")
+    @DisplayName("Debería lanzar ConflictException EMAIL_ALREADY_IN_USE si el email ya está registrado")
     void saveUser_ThrowsIfEmailExists() {
         when(userPersistencePort.existsByEmail(testOwnerUser.getEmail())).thenReturn(true);
 
-        assertThrows(EmailAlreadyInUseException.class, () ->
+        ConflictException exception = assertThrows(ConflictException.class, () ->
                 userUseCase.saveOwner(testOwnerUser)
         );
+        assertEquals(ErrorMessage.EMAIL_ALREADY_IN_USE, exception.getError());
+        assertEquals("Ya existe un usuario con el correo " + testOwnerUser.getEmail() + ".", exception.getMessage());
         verify(userPersistencePort, never()).existsByIdCardNumber(anyString());
         verify(userPersistencePort, never()).save(any(User.class));
     }
 
     @Test
-    @DisplayName("Debería lanzar IdCardNumberAlreadyInUseException si el documento ya está registrado")
+    @DisplayName("Debería lanzar ConflictException ID_CARD_NUMBER_ALREADY_IN_USE si el documento ya está registrado")
     void saveUser_ThrowsIfIdCardNumberExists() {
         when(userPersistencePort.existsByEmail(testOwnerUser.getEmail())).thenReturn(false);
         when(userPersistencePort.existsByIdCardNumber(testOwnerUser.getIdCardNumber())).thenReturn(true);
 
-        assertThrows(IdCardNumberAlreadyInUseException.class, () ->
+        ConflictException exception = assertThrows(ConflictException.class, () ->
                 userUseCase.saveOwner(testOwnerUser)
         );
+        assertEquals(ErrorMessage.ID_CARD_NUMBER_ALREADY_IN_USE, exception.getError());
         verify(userPersistencePort, never()).save(any(User.class));
     }
 
     @Test
-    @DisplayName("Debería lanzar UserNotAdultException si el usuario es menor de 18 años")
+    @DisplayName("Debería lanzar BusinessRuleException USER_NOT_ADULT si el usuario es menor de 18 años")
     void saveUser_ThrowsIfUserIsNotAdult() {
 
-        assertThrows(UserNotAdultException.class, () ->
+        BusinessRuleException exception = assertThrows(BusinessRuleException.class, () ->
                 userUseCase.saveOwner(testUserNotAdult)
         );
+        assertEquals(ErrorMessage.USER_NOT_ADULT, exception.getError());
         verify(passwordEncoderPort, never()).encode(anyString());
         verify(userPersistencePort, never()).save(any(User.class));
     }
 
     @Test
-    @DisplayName("Debería lanzar RoleNotFoundException si el rol objetivo (PROPIETARIO) no existe en BBDD")
+    @DisplayName("Debería lanzar IllegalStateException si el rol objetivo (PROPIETARIO) no existe en BBDD")
     void saveUser_ThrowsRoleNotFoundException() {
         when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
         when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
         when(rolePersistencePort.findByName(OWNER)).thenReturn(Optional.empty());
 
-        assertThrows(RoleNotFoundException.class, () ->
+        assertThrows(IllegalStateException.class, () ->
                 userUseCase.saveOwner(testOwnerUser)
         );
         verify(userPersistencePort, never()).save(any(User.class));
@@ -212,16 +219,39 @@ class UserUseCaseTest {
     }
 
     @Test
-    @DisplayName("CLIENTE: Debería lanzar RoleNotFoundException si el rol CLIENTE no existe en BBDD")
+    @DisplayName("CLIENTE: Debería lanzar IllegalStateException si el rol CLIENTE no existe en BBDD")
     void saveClient_ThrowsRoleNotFoundException() {
 
         when(userPersistencePort.existsByEmail(anyString())).thenReturn(false);
         when(userPersistencePort.existsByIdCardNumber(anyString())).thenReturn(false);
         when(rolePersistencePort.findByName(CUSTOMER)).thenReturn(Optional.empty());
 
-        assertThrows(RoleNotFoundException.class, () ->
+        assertThrows(IllegalStateException.class, () ->
                 userUseCase.saveClient(testClientUser)
         );
         verify(userPersistencePort, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Debería lanzar NotFoundException USER_NOT_FOUND con el id en el mensaje si el usuario no existe")
+    void getById_ThrowsIfUserDoesNotExist() {
+        when(userPersistencePort.getById(99L)).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(NotFoundException.class, () ->
+                userUseCase.getById(99L)
+        );
+        assertEquals(ErrorMessage.USER_NOT_FOUND, exception.getError());
+        assertEquals("El usuario con id 99 no existe.", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Debería lanzar NotFoundException USER_NOT_FOUND al validar el rol de un usuario que no existe")
+    void hasUserRole_ThrowsIfUserDoesNotExist() {
+        when(userPersistencePort.getById(99L)).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(NotFoundException.class, () ->
+                userUseCase.hasUserRole(99L, OWNER)
+        );
+        assertEquals(ErrorMessage.USER_NOT_FOUND, exception.getError());
     }
 }

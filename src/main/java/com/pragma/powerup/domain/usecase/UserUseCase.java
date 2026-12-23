@@ -1,7 +1,10 @@
 package com.pragma.powerup.domain.usecase;
 
 import com.pragma.powerup.domain.api.IUserServicePort;
-import com.pragma.powerup.domain.exception.*;
+import com.pragma.powerup.domain.exception.BusinessRuleException;
+import com.pragma.powerup.domain.exception.ConflictException;
+import com.pragma.powerup.domain.exception.ErrorMessage;
+import com.pragma.powerup.domain.exception.NotFoundException;
 import com.pragma.powerup.domain.model.Role;
 import com.pragma.powerup.domain.model.RoleEnum;
 import com.pragma.powerup.domain.model.User;
@@ -44,20 +47,19 @@ public class UserUseCase implements IUserServicePort {
     @Override
     public User getById(Long id) {
         return userPersistencePort.getById(id)
-                .orElseThrow(UserNotFoundException::new);
+                .orElseThrow(() -> new NotFoundException(ErrorMessage.USER_NOT_FOUND, id));
     }
 
     @Override
     public boolean hasUserRole(Long userId, String roleName) {
-        User user = userPersistencePort.getById(userId)
-                .orElseThrow(UserNotFoundException::new);
+        User user = getById(userId);
         return user.getRole().getName().equals(roleName);
     }
 
     private User saveUserWithRole(User user, String targetRoleName) {
         validateUserExist(user);
         Role targetRole = rolePersistencePort.findByName(targetRoleName)
-                .orElseThrow(RoleNotFoundException::new);
+                .orElseThrow(() -> new IllegalStateException(ErrorMessage.ROLE_NOT_FOUND.format(targetRoleName)));
         user.setRole(targetRole);
 
         String passwordEncrypt = passwordEncoderPort.encode(user.getPassword());
@@ -70,16 +72,16 @@ public class UserUseCase implements IUserServicePort {
         LocalDate today = LocalDate.now();
         Period period = Period.between(date, today);
         if (period.getYears() < 18) {
-            throw new UserNotAdultException();
+            throw new BusinessRuleException(ErrorMessage.USER_NOT_ADULT);
         }
     }
 
     private void validateUserExist(User user) {
         if (userPersistencePort.existsByEmail(user.getEmail())) {
-            throw new EmailAlreadyInUseException();
+            throw new ConflictException(ErrorMessage.EMAIL_ALREADY_IN_USE, user.getEmail());
         }
         if (userPersistencePort.existsByIdCardNumber(user.getIdCardNumber())) {
-            throw new IdCardNumberAlreadyInUseException();
+            throw new ConflictException(ErrorMessage.ID_CARD_NUMBER_ALREADY_IN_USE, user.getIdCardNumber());
         }
     }
 }
