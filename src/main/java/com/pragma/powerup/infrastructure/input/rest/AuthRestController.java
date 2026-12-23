@@ -1,7 +1,7 @@
 package com.pragma.powerup.infrastructure.input.rest;
 
 import com.pragma.powerup.application.dto.request.LoginDto;
-import com.pragma.powerup.infrastructure.exceptionhandler.ErrorResponseDto;
+import com.pragma.powerup.infrastructure.exceptionhandler.ErrorResponse;
 import com.pragma.powerup.infrastructure.out.jpa.security.config.CustomUserDetails;
 import com.pragma.powerup.infrastructure.out.jpa.security.config.JwtUtil;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,8 +36,8 @@ public class AuthRestController {
                     "devuelve un token JWT en el encabezado 'Authorization' que debe usarse en las siguientes peticiones.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Autenticación exitosa. JWT devuelto en el encabezado 'Authorization'", content = @Content),
-            @ApiResponse(responseCode = "401", description = "Credenciales de inicio de sesión inválidas (Usuario o contraseña incorrectos)", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Bad Request: Formato de petición inválido", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
+            @ApiResponse(responseCode = "401", description = "Credenciales de inicio de sesión inválidas (Usuario o contraseña incorrectos)", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Bad Request: Formato de petición inválido", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping("/login")
     public ResponseEntity<Void> login(
